@@ -1,3 +1,4 @@
+
 /* General Styles */
 body {
     font-family: Arial, sans-serif;
@@ -17,15 +18,16 @@ body {
 .nav-bar {
     display: flex;
     justify-content: space-evenly;
-    background-color: #0a0a0f; 
+    align-items: center;
+    background-color: #0a0a0f;
     padding: 12px 20px;
     border-radius: 40px;
-    margin: 20px auto 30px auto; 
+    margin: 20px auto 30px auto;
     max-width: 450px;
 }
 
 .nav-item {
-    color: #a6b3c4; 
+    color: #a6b3c4;
     text-decoration: none;
     display: flex;
     flex-direction: column;
@@ -40,6 +42,23 @@ body {
 
 .nav-icon {
     font-size: 22px;
+}
+
+/* Logout Button */
+.nav-bar form {
+    margin: 0;
+}
+
+.nav-bar button.nav-item {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.nav-bar button.nav-item:hover {
+    color: #7bafef;
 }
 
 /* Summary */
@@ -70,7 +89,7 @@ body {
 }
 
 /* Subscription List */
-.subsctiption-title-card{
+.subsctiption-title-card {
     background-color: #7bafef;
     color: #7bafef;
     border-radius: 16px;
@@ -79,7 +98,7 @@ body {
     justify-content: center;
 }
 
-.subscription-title{
+.subscription-title {
     font-size: 12px;
     font-weight: bold;
     margin-bottom: 5px;
@@ -96,11 +115,11 @@ body {
     color: #0a0a0f;
     border-radius: 12px;
     padding: 15px;
-    
+
     /* Creates grid to put name/date on the left & price on the right */
     display: grid;
     grid-template-columns: 1fr auto;
-    grid-template-areas: 
+    grid-template-areas:
         "name price"
         "date price";
     align-items: center;
@@ -126,55 +145,52 @@ body {
     font-weight: bold;
 }
 
-#submit-button{
-    color:blueviolet
+#submit-button {
+    color: blueviolet;
 }
 
+/* Success Modal */
 #success-modal {
-  display: none;   /* modal should be hidden by default*/
-  position: fixed; /* modal cannot move around the screen */
-  z-index: 2;      /* modal appears above other elements */ 
-  
-  /* Make the modal fill the entire screen */
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
+    display: none;
+    position: fixed;
+    z-index: 2;
 
-  /* Add a semi-transparent background to shadow non-modal elements*/
-  background-color: rgba(0,0,0,0.4); /* 40% opacity black */
+    /* Make the modal fill the entire screen */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
 
-  /* Flexbox settings for modal */
-  /* These won't apply until we update "display:" from "hidden" to "flex" in our JS */
-  flex-direction: column; 
-  align-items: center;
-  justify-content: center;
+    /* Add a semi-transparent background */
+    background-color: rgba(0, 0, 0, 0.4);
+
+    /* Flexbox settings for modal */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
 .modal-container {
-  /* Change modal size and spacing here */
-  padding: 50px;
-  width: 55%;
+    padding: 50px;
+    width: 55%;
 
-  /* Customize modal style here */
-  background-color: lightsteelblue;
-  color: black;
-  text-align: center;
-  font-size: 1rem;
-  font-family: monospace;
+    background-color: lightsteelblue;
+    color: black;
+    text-align: center;
+    font-size: 1rem;
+    font-family: monospace;
 
-  /* Customize .modal-item layout */
-  display: flex;
-  flex-direction: row; 
-  align-items: center;
-  justify-content: center;
-  /*gap: 20px;*/
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
 }
 
 .modal-item {
-  margin-left: 20px;
-  margin-right: 20px;
+    margin-left: 20px;
+    margin-right: 20px;
 }
+
 /* Authentication Pages */
 .auth-container {
     max-width: 400px;
@@ -236,3 +252,140 @@ body {
     font-size: 13px;
     margin: 0;
 }
+
+/* Calendar Page */
+.calendar-page {
+    color: #ffffff;
+    padding: 30px;
+}
+
+.calendar-page h1,
+.calendar-page h2 {
+    color: #ffffff;
+}
+
+.calendar-page p,
+.calendar-page li {
+    color: #cccccc;
+}
+
+/* Calendar Header */
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+/* Calendar Container */
+.calendar-grid {
+    width: 100%;
+    border: 1px solid #333;
+    border-radius: 12px;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+/* Days of the Week */
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    background-color: #202127;
+    text-align: center;
+    font-weight: bold;
+}
+
+.calendar-weekdays div {
+    padding: 14px 5px;
+}
+
+/* Weekly Rows */
+.calendar-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+/* Individual Calendar Dates */
+.calendar-day {
+    min-width: 0;
+    min-height: 110px;
+    padding: 10px;
+    border-top: 1px solid #333;
+    border-right: 1px solid #333;
+    background-color: #17181d;
+    color: #ffffff;
+    box-sizing: border-box;
+}
+
+.calendar-day:last-child {
+    border-right: none;
+}
+
+/* Dates Outside the Selected Month */
+.calendar-day.other-month {
+    background-color: #111216;
+    color: #777;
+}
+
+.day-number {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Calendar on Smaller Screens */
+@media (max-width: 600px) {
+    .calendar-page {
+        padding: 15px;
+    }
+
+    .calendar-day {
+        min-height: 75px;
+        padding: 5px;
+    }
+
+    .calendar-weekdays div {
+        padding: 10px 2px;
+        font-size: 12px;
+    }
+
+    .day-number {
+        font-size: 12px;
+    }
+}
+
+/* Calendar Month Navigation */
+.calendar-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+.calendar-navigation h2 {
+    margin: 0;
+    min-width: 170px;
+    text-align: center;
+    font-size: 20px;
+}
+
+.calendar-nav-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    background-color: #202127;
+    color: #ffffff;
+    border: 1px solid #333;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.calendar-nav-button:hover {
+    background-color: #7bafef;
+    color: #0a0a0f;
+}
+
