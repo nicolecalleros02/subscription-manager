@@ -1,0 +1,64 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="calendar-page">
+
+    <!-- Calendar Header -->
+    <div class="calendar-header">
+        <h1>Calendar</h1>
+
+        <div class="calendar-navigation">
+
+            <!-- Previous Month -->
+            <a href="{{ url_for('calendar.index',
+                year=year - 1 if month == 1 else year,
+                month=12 if month == 1 else month - 1) }}"
+               class="calendar-nav-button"
+               aria-label="Previous month">
+                &lt;
+            </a>
+
+            <h2>{{ month_name }} {{ year }}</h2>
+
+            <!-- Next Month -->
+            <a href="{{ url_for('calendar.index',
+                year=year + 1 if month == 12 else year,
+                month=1 if month == 12 else month + 1) }}"
+               class="calendar-nav-button"
+               aria-label="Next month">
+                &gt;
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Calendar Grid -->
+    <div class="calendar-grid">
+
+        <!-- Days of the Week -->
+        <div class="calendar-weekdays">
+            <div>Sun</div>
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+        </div>
+
+        <!-- Calendar Dates -->
+        {% for week in weeks %}
+            <div class="calendar-week">
+                {% for day in week %}
+                    <div class="calendar-day {% if day.month != month %}other-month{% endif %}">
+                        <span class="day-number">{{ day.day }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+{% endblock %}
