@@ -2,7 +2,7 @@ import sqlite3
 import re
 
 from flask import Blueprint, session, request, redirect, url_for, render_template
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 
 from app.db import get_db
 
@@ -90,7 +90,7 @@ def register():
                 cursor = db.cursor()
                 cursor.execute(
                     "INSERT INTO users (full_name, username, email, password_hash) VALUES (?, ?, ?, ?)",
-                    (full_name, username, email, password)
+                    (full_name, username, email, generate_password_hash(password))
                 )
                 db.commit()
                 
@@ -127,7 +127,7 @@ def login():
                 (username,)
             ).fetchone()
 
-            if user is None or user["password_hash"] != password:
+            if user is None or not check_password_hash(user["password_hash"], password):
                 errors["login"] = "Invalid username or password."
             else:
                 # Log user in
