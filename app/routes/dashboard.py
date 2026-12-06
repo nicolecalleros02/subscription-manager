@@ -1,3 +1,4 @@
+
 from flask import Blueprint, render_template, session, redirect, url_for
 from app.models.subscription import get_subscriptions_by_user_id
 
@@ -15,6 +16,13 @@ def index():
         return redirect(url_for("auth.login"))
 
     # Get subscriptions belonging to the logged-in user
+    # Check whether the user is logged in
+    user_id = session.get("user_id")
+
+    if user_id is None:
+        return redirect(url_for("auth.login"))
+
+    # Get list of subscriptions from db
     subscriptions = get_subscriptions_by_user_id(user_id)
 
     # Calculate total monthly due
