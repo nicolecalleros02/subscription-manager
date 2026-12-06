@@ -33,3 +33,170 @@ const toggleModal = (person, motionEnabled) => {
     clearInterval(intervalId);
 })
 }
+
+// === Add Subscription Form Enhancements ===
+(function enhanceAddSubscription() {
+    function run() {
+        if (!window.location.pathname.toLowerCase().includes("addsubscription")) return;
+
+        function convertToDropdown(inputEl, options, defaultValue) {
+            if (!inputEl || inputEl.tagName === "SELECT") return inputEl;
+            const select = document.createElement("select");
+            select.id = inputEl.id;
+            select.name = inputEl.name;
+            select.className = inputEl.className;
+            select.style.width = "100%";
+
+            options.forEach((optText) => {
+                const opt = document.createElement("option");
+                opt.value = optText;
+                opt.textContent = optText;
+                if (optText === defaultValue) opt.selected = true;
+                select.appendChild(opt);
+            });
+
+            inputEl.replaceWith(select);
+            return select;
+        }
+
+        // 1. Name -> text
+        const nameEl = document.getElementById("name");
+        if (nameEl) {
+            nameEl.type = "text";
+            nameEl.placeholder = "e.g., Netflix, Spotify";
+        }
+
+        // 2. Price -> currency dropdown + number amount
+        const priceEl = document.getElementById("price");
+        if (priceEl && !document.getElementById("currency")) {
+            priceEl.type = "number";
+            priceEl.step = "0.01";
+            priceEl.min = "0";
+            priceEl.placeholder = "0.00";
+
+            const wrapper = document.createElement("div");
+            wrapper.style.display = "flex";
+            wrapper.style.gap = "6px";
+            wrapper.style.width = "100%";
+
+            const currencySelect = document.createElement("select");
+            currencySelect.id = "currency";
+            currencySelect.name = "currency";
+            [
+                { value: "USD", label: "USD ($)" },
+                { value: "EUR", label: "EUR (€)" },
+                { value: "GBP", label: "GBP (£)" },
+                { value: "CAD", label: "CAD ($)" },
+                { value: "MXN", label: "MXN ($)" }
+            ].forEach(({ value, label }) => {
+                const opt = document.createElement("option");
+                opt.value = value;
+                opt.textContent = label;
+                currencySelect.appendChild(opt);
+            });
+
+            priceEl.parentNode.insertBefore(wrapper, priceEl);
+            wrapper.appendChild(currencySelect);
+            wrapper.appendChild(priceEl);
+            priceEl.style.flex = "1";
+            priceEl.style.minWidth = "0";
+        }
+
+        // 3. Billing Cycle -> dropdown
+        const billingCycleEl = convertToDropdown(
+            document.getElementById("cycle"),
+            ["Weekly", "Monthly", "Quarterly", "Yearly"],
+            "Monthly"
+        );
+
+        // 4. Category -> dropdown
+        convertToDropdown(
+            document.getElementById("category"),
+            ["Entertainment", "Music", "Productivity", "Cloud Storage", "Utilities", "Fitness", "Gaming", "Other"],
+            "Entertainment"
+        );
+
+        // 5. Next Billing Date -> calendar picker + typeable date
+        const nextBillingDateEl = document.getElementById("billDate");
+        if (nextBillingDateEl) {
+            nextBillingDateEl.type = "date";
+        }
+
+        // 6. Cancellation URL -> text + fix label typo
+        const cancelUrlEl = document.getElementById("urlLink");
+        if (cancelUrlEl) {
+            cancelUrlEl.type = "text";
+            cancelUrlEl.placeholder = "https://example.com/cancel";
+        }
+        const cancelLabel = document.querySelector('label[for="urlLink"]');
+        if (cancelLabel) cancelLabel.textContent = "Cancellation URL:";
+
+        // 7. Remind Renewal -> auto-populated from Billing Cycle + Next Billing Date
+        const remindRenewalEl = document.getElementById("remind");
+        if (remindRenewalEl) {
+            remindRenewalEl.type = "date";
+        }
+
+        function addMonthsSafely(year, monthIndex, day, monthsToAdd) {
+            const target = new Date(year, monthIndex + monthsToAdd, 1);
+            const lastDayOfTargetMonth = new Date(
+                target.getFullYear(),
+                target.getMonth() + 1,
+                0
+            ).getDate();
+            target.setDate(Math.min(day, lastDayOfTargetMonth));
+            return target;
+        }
+
+        function updateRemindRenewal() {
+            if (!nextBillingDateEl || !billingCycleEl || !remindRenewalEl) return;
+            const dateVal = nextBillingDateEl.value;
+            if (!dateVal) {
+                remindRenewalEl.value = "";
+                return;
+            }
+
+            const [year, month, day] = dateVal.split("-").map(Number);
+            let renewalDate;
+
+            switch (billingCycleEl.value) {
+                case "Weekly":
+                    renewalDate = new Date(year, month - 1, day + 7);
+                    break;
+                case "Monthly":
+                    renewalDate = addMonthsSafely(year, month - 1, day, 1);
+                    break;
+                case "Quarterly":
+                    renewalDate = addMonthsSafely(year, month - 1, day, 3);
+                    break;
+                case "Yearly":
+                    renewalDate = addMonthsSafely(year, month - 1, day, 12);
+                    break;
+                default:
+                    renewalDate = addMonthsSafely(year, month - 1, day, 1);
+            }
+
+            const yyyy = renewalDate.getFullYear();
+            const mm = String(renewalDate.getMonth() + 1).padStart(2, "0");
+            const dd = String(renewalDate.getDate()).padStart(2, "0");
+
+            remindRenewalEl.value = `${yyyy}-${mm}-${dd}`;
+        }
+
+        if (billingCycleEl) billingCycleEl.addEventListener("change", updateRemindRenewal);
+        if (nextBillingDateEl) {
+            nextBillingDateEl.addEventListener("change", updateRemindRenewal);
+            nextBillingDateEl.addEventListener("input", updateRemindRenewal);
+        }
+
+        // Make the "Add Subscription" heading visible on the dark background
+        const title = document.querySelector(".subscription-title-card");
+        if (title) title.style.color = "#FFFFFF";
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", run);
+    } else {
+        run();
+    }
+})();
