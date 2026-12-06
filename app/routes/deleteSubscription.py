@@ -27,3 +27,45 @@ def tempDeleteSubscription():
         return redirect(url_for("auth.login"))
 
     return render_template('deleteSubscription.html')
+
+@bp.route('/deleteSubscription/confirm')
+def confirmDeleteSubscriptionPage():
+    user_id = session.get("user_id")
+    if user_id is None:
+        return redirect(url_for("auth.login"))
+
+    return render_template('deleteSubscription.html')
+
+# Handle Delete Subscription Submission
+@bp.route('/deleteSubscription', methods=['POST'])
+def submitDeleteSubscription():
+    user_id = session.get("user_id")
+    if user_id is None:
+        return {"error": "Not logged in."}, 401
+
+    sub_id_raw = (request.form.get("subscription_id") or "").strip()
+    name = (request.form.get("name") or "").strip()
+
+    target_sub = None
+    subscriptions = get_subscriptions_by_user_id(user_id)
+
+    if sub_id_raw:
+        try:
+            target_sub = get_subscription_by_id(user_id, int(sub_id_raw))
+        except ValueError:
+            target_sub = None
+
+    if target_sub is None and name:
+        target_sub = next(
+            (s for s in subscriptions if (s.get("name") or "").strip().lower() == name.lower()),
+            None
+        )
+
+    if target_sub is None:
+        return {"error": "Please select an existing subscription to delete."}, 404
+
+    deleted = delete_subscription(user_id, target_sub["id"])
+    if not deleted:
+        return {"error": "Could not delete subscription."}, 400
+
+    return {"success": True, "redirect": "/dashboard"}, 200

@@ -24,4 +24,581 @@
         {% endfor %}
     </div>
 </div>
+
+<div id="sub-details-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#1A1A24; color:#FFFFFF; border:1px solid #2E2E3E; border-radius:14px; width:100%; max-width:440px; padding:22px; box-sizing:border-box;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px;">
+            <div>
+                <h2 id="detail-name" style="margin:0; font-size:20px; color:#FFFFFF;">Subscription Name</h2>
+                <span id="detail-category" style="display:inline-block; margin-top:6px; padding:3px 10px; border-radius:999px; background:#78AFEF; color:#0A0A0F; font-size:12px; font-weight:700;">Category</span>
+            </div>
+            <button type="button" id="close-detail-modal" style="background:transparent; color:#FFFFFF; border:1px solid #3A3A4E; border-radius:8px; padding:6px 10px; cursor:pointer;">Close</button>
+        </div>
+
+        <div style="background:#0A0A0F; border-radius:10px; padding:14px; margin-bottom:14px; display:grid; gap:10px; font-size:14px;">
+            <div style="display:flex; justify-content:space-between;">
+                <span style="color:#A6B3C4;">Price</span>
+                <strong id="detail-price">$0.00</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span style="color:#A6B3C4;">Billing Cycle</span>
+                <strong id="detail-cycle">Monthly</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span style="color:#A6B3C4;">Next Payment</span>
+                <strong id="detail-date">--</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span style="color:#A6B3C4;">Reminders</span>
+                <strong id="detail-remind">Off</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span style="color:#A6B3C4;">Est. Annual Cost</span>
+                <strong id="detail-annual">$0.00</strong>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+            <a id="detail-cancel-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none; text-decoration:none; background:#252534; color:#78AFEF; border:1px solid #78AFEF; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:600;">Cancellation Page</a>
+            <a id="detail-edit-btn" href="/updateSubscription" style="text-decoration:none; background:#78AFEF; color:#0A0A0F; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:700;">Update</a>
+            <a id="detail-delete-btn" href="/deleteSubscription" style="text-decoration:none; background:#A80000; color:#FFFFFF; border:1px solid #FF7070; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:700;">Delete Subscription</a>
+        </div>
+    </div>
+</div>
+
+<script>
+(function initDashboardDetailsPopupMatch() {
+    const modal = document.getElementById("sub-details-modal");
+    const closeBtn = document.getElementById("close-detail-modal");
+    if (!modal || !closeBtn) return;
+
+    function estimateAnnual(priceNum, cycleStr) {
+        const c = (cycleStr || "Monthly").toLowerCase();
+        if (c.includes("week")) return priceNum * 52;
+        if (c.includes("quarter")) return priceNum * 4;
+        if (c.includes("year") || c.includes("annual")) return priceNum;
+        return priceNum * 12;
+    }
+
+    function openModalFromCard(card, subData) {
+        const nameEl = card.querySelector(".subscription-name");
+        const priceEl = card.querySelector(".subscription-price");
+        const dateEl = card.querySelector(".subscription-date");
+
+        const rawName = (subData && subData.name) || card.dataset.name || (nameEl ? nameEl.textContent.trim() : "Subscription");
+        const rawPrice = (subData && subData.price !== undefined)
+            ? parseFloat(subData.price)
+            : parseFloat((card.dataset.price || (priceEl ? priceEl.textContent : "0")).replace(/[^0-9.]/g, "")) || 0;
+        const cycle = (subData && subData.billing_cycle) || card.dataset.cycle || "Monthly";
+        const category = (subData && subData.category) || card.dataset.category || "Other";
+        const nextDate = (subData && subData.next_billing_date) || card.dataset.nextDate || (dateEl ? dateEl.textContent.replace(/^Next Billing Date:\s*/i, "").trim() : "--");
+        const remind = (subData && subData.remind_renewal !== undefined)
+            ? (subData.remind_renewal ? "Active (On)" : "Off")
+            : (card.dataset.remind || "Off");
+        const cancelUrl = ((subData && subData.cancellation_url) || card.dataset.cancelUrl || "").trim();
+        const subId = (subData && subData.id !== undefined) ? String(subData.id) : (card.dataset.id || "");
+
+        document.getElementById("detail-name").textContent = rawName;
+        document.getElementById("detail-category").textContent = category;
+        document.getElementById("detail-price").textContent = `$${rawPrice.toFixed(2)}`;
+        document.getElementById("detail-cycle").textContent = cycle;
+        document.getElementById("detail-date").textContent = nextDate || "--";
+        document.getElementById("detail-remind").textContent = remind;
+        document.getElementById("detail-annual").textContent = `$${estimateAnnual(rawPrice, cycle).toFixed(2)} / yr`;
+
+        const editBtn = document.getElementById("detail-edit-btn");
+        const deleteBtn = document.getElementById("detail-delete-btn");
+        const cancelLink = document.getElementById("detail-cancel-link");
+
+        editBtn.href = subId ? `/updateSubscription?id=${encodeURIComponent(subId)}` : "/updateSubscription";
+        deleteBtn.href = subId ? `/deleteSubscription?id=${encodeURIComponent(subId)}` : "/deleteSubscription";
+
+        if (cancelUrl) {
+            cancelLink.href = cancelUrl;
+            cancelLink.style.display = "inline-block";
+        } else {
+            cancelLink.style.display = "none";
+        }
+
+        modal.style.display = "flex";
+    }
+
+    (async function attachCardClicks() {
+        let fetchedSubs = [];
+        try {
+            const res = await fetch("/updateSubscription/items");
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data.subscriptions)) fetchedSubs = data.subscriptions;
+            }
+        } catch (_) {}
+
+        document.querySelectorAll(".subscription-list .subscription-card").forEach((card, idx) => {
+            card.style.cursor = "pointer";
+            card.setAttribute("tabindex", "0");
+            const matchedSub = fetchedSubs[idx] || null;
+
+            card.addEventListener("click", () => openModalFromCard(card, matchedSub));
+            card.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openModalFromCard(card, matchedSub);
+                }
+            });
+        });
+    })();
+
+    closeBtn.addEventListener("click", () => {
+        modal.style.display = "none";
+    });
+
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.style.display = "none";
+    });
+})();
+</script>
+
+<style>
+.dashboard {
+    background-color: #0A0A0F;
+    color: #FFFFFF;
+    min-height: 80vh;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.dashboard .summary-card {
+    background-color: #78AFEF;
+    color: #0A0A0F;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.dashboard .summary-title {
+    margin: 0 0 6px 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #0A0A0F;
+}
+
+.dashboard .summary-amount {
+    margin: 0 0 8px 0;
+    font-size: 34px;
+    font-weight: 800;
+    color: #0A0A0F;
+}
+
+.dashboard .active-count {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0A0A0F;
+}
+
+.dashboard .subscription-list {
+    display: grid;
+    gap: 12px;
+}
+
+.dashboard .subscription-card {
+    background-color: #1A1A24;
+    color: #FFFFFF;
+    border: 1px solid #2E2E3E;
+    border-radius: 12px;
+    padding: 16px 18px;
+    transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+}
+
+.dashboard .subscription-card:hover,
+.dashboard .subscription-card:focus-visible {
+    border-color: #78AFEF;
+    background-color: #21212E;
+    transform: translateY(-1px);
+    outline: none;
+}
+
+.dashboard .subscription-name {
+    margin: 0 0 6px 0;
+    font-size: 18px;
+    color: #FFFFFF;
+}
+
+.dashboard .subscription-price {
+    margin: 0 0 4px 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #78AFEF;
+}
+
+.dashboard .subscription-date {
+    margin: 0;
+    font-size: 13px;
+    color: #C7D0DC;
+}
+</style>
+
+<style>
+/* Top nav spacing & alignment */
+nav,
+.nav,
+.navbar,
+.top-nav,
+.nav-bar,
+header nav,
+.nav-links {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 28px !important;
+    padding: 14px 16px !important;
+    box-sizing: border-box !important;
+}
+
+nav a,
+.nav a,
+.navbar a,
+.top-nav a,
+.nav-bar a,
+header nav a,
+.nav-links a {
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+}
+
+/* Dashboard dark canvas & layout */
+.dashboard {
+    background-color: #0A0A0F !important;
+    color: #FFFFFF !important;
+    max-width: 480px !important;
+    margin: 0 auto !important;
+    padding: 16px 18px 40px 18px !important;
+    box-sizing: border-box !important;
+}
+
+/* Blue summary card matching 4_2.PNG */
+.dashboard .summary-card {
+    position: relative !important;
+    background-color: #78AFEF !important;
+    color: #0A0A0F !important;
+    border-radius: 18px !important;
+    padding: 20px 22px !important;
+    margin-bottom: 22px !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45) !important;
+    box-sizing: border-box !important;
+}
+
+.dashboard .summary-title {
+    margin: 0 0 6px 0 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    color: #0A0A0F !important;
+}
+
+.dashboard .summary-amount {
+    margin: 0 0 14px 0 !important;
+    font-size: 36px !important;
+    font-weight: 800 !important;
+    line-height: 1.1 !important;
+    color: #0A0A0F !important;
+}
+
+.dashboard .active-count {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #0A0A0F !important;
+}
+
+.dashboard .active-count::before {
+    content: "" !important;
+    width: 12px !important;
+    height: 12px !important;
+    border-radius: 999px !important;
+    border: 2px solid #0A0A0F !important;
+    box-sizing: border-box !important;
+    flex-shrink: 0 !important;
+}
+
+/* "Your Subscriptions" heading */
+.dash-section-heading {
+    margin: 0 0 12px 2px !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    color: #78AFEF !important;
+}
+
+/* "Add Subscription" action card */
+.dash-add-sub-card {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    background-color: #FFFFFF !important;
+    color: #0A0A0F !important;
+    border-radius: 14px !important;
+    padding: 14px 16px !important;
+    margin-bottom: 12px !important;
+    box-sizing: border-box !important;
+}
+
+.dash-add-sub-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+}
+
+.dash-add-sub-icon {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 10px !important;
+    background-color: #78AFEF !important;
+    color: #0A0A0F !important;
+    font-size: 22px !important;
+    font-weight: 700 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+}
+
+.dash-add-sub-title {
+    margin: 0 0 2px 0 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #0A0A0F !important;
+}
+
+.dash-add-sub-desc {
+    margin: 0 !important;
+    font-size: 12px !important;
+    color: #5A6577 !important;
+    line-height: 1.35 !important;
+}
+
+.dash-add-sub-btn {
+    text-decoration: none !important;
+    background-color: #78AFEF !important;
+    color: #0A0A0F !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    padding: 8px 14px !important;
+    border-radius: 8px !important;
+    flex-shrink: 0 !important;
+}
+
+.dash-add-sub-btn:hover {
+    opacity: 0.9 !important;
+}
+
+/* Subscription cards matching 4_2.PNG */
+.dashboard .subscription-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+}
+
+.dashboard .subscription-card {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    background-color: #FFFFFF !important;
+    color: #0A0A0F !important;
+    border: none !important;
+    border-radius: 14px !important;
+    padding: 14px 16px !important;
+    box-sizing: border-box !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+}
+
+.dashboard .subscription-card:hover,
+.dashboard .subscription-card:focus-visible {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 18px rgba(120, 175, 239, 0.25) !important;
+    outline: none !important;
+}
+
+.dash-sub-thumb {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 10px !important;
+    background-color: #78AFEF !important;
+    color: transparent !important;
+    font-size: 0 !important;
+    flex-shrink: 0 !important;
+}
+
+.dash-sub-meta {
+    flex: 1 !important;
+    min-width: 0 !important;
+}
+
+.dashboard .subscription-name {
+    margin: 0 0 3px 0 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: #0A0A0F !important;
+}
+
+.dashboard .subscription-date {
+    margin: 0 !important;
+    font-size: 12px !important;
+    color: #5A6577 !important;
+}
+
+.dash-sub-price-wrap {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    gap: 2px !important;
+    flex-shrink: 0 !important;
+}
+
+.dashboard .subscription-price {
+    margin: 0 !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    color: #0A0A0F !important;
+    white-space: nowrap !important;
+    text-align: right !important;
+}
+
+.dash-sub-cycle {
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    color: #5A6577 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+}
+</style>
+
+<script>
+(function enhanceDashboardUI() {
+    const dashboardEl = document.querySelector(".dashboard");
+    const summaryCard = document.querySelector(".dashboard .summary-card");
+    const subList = document.querySelector(".dashboard .subscription-list");
+    if (!dashboardEl || !summaryCard || !subList) return;
+
+    if (!document.getElementById("dash-subscriptions-heading")) {
+        const heading = document.createElement("h2");
+        heading.id = "dash-subscriptions-heading";
+        heading.className = "dash-section-heading";
+        heading.textContent = "Your Subscriptions";
+        subList.before(heading);
+    }
+
+    if (!document.getElementById("dash-add-sub-card")) {
+        const addCard = document.createElement("div");
+        addCard.id = "dash-add-sub-card";
+        addCard.className = "dash-add-sub-card";
+        addCard.innerHTML = `
+            <div class="dash-add-sub-left">
+                <div class="dash-add-sub-icon">+</div>
+                <div>
+                    <p class="dash-add-sub-title">Add Subscription</p>
+                    <p class="dash-add-sub-desc">Track another service and keep your renewals in one place.</p>
+                </div>
+            </div>
+            <a href="/addSubscription" class="dash-add-sub-btn">Add</a>
+        `;
+        subList.before(addCard);
+    }
+
+    async function applyCardBillingCycles() {
+        let fetchedSubs = [];
+        try {
+            const res = await fetch("/updateSubscription/items", { credentials: "same-origin" });
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data.subscriptions)) {
+                    fetchedSubs = data.subscriptions;
+                } else if (Array.isArray(data)) {
+                    fetchedSubs = data;
+                }
+            }
+        } catch (_) {}
+
+        subList.querySelectorAll(".subscription-card").forEach((card, idx) => {
+            if (card.dataset.uiEnhanced) return;
+            card.dataset.uiEnhanced = "true";
+
+            const nameEl = card.querySelector(".subscription-name");
+            const priceEl = card.querySelector(".subscription-price");
+            const dateEl = card.querySelector(".subscription-date");
+
+            const nameText = nameEl ? nameEl.textContent.trim() : "S";
+            const initial = nameText ? nameText.charAt(0).toUpperCase() : "S";
+
+            const matchedSub =
+                fetchedSubs.find(
+                    (s) => (s.name || "").trim().toLowerCase() === nameText.toLowerCase()
+                ) || fetchedSubs[idx] || null;
+
+            const rawCycle =
+                (matchedSub && (matchedSub.billing_cycle || matchedSub.cycle)) ||
+                card.dataset.cycle ||
+                "Monthly";
+
+            const normalizedCycle = String(rawCycle).trim().toLowerCase();
+            let cycleText = "/mo";
+            if (normalizedCycle.startsWith("week")) {
+                cycleText = "/wk";
+            } else if (normalizedCycle.startsWith("biweek") || normalizedCycle.startsWith("bi-week")) {
+                cycleText = "/2wk";
+            } else if (normalizedCycle.startsWith("quarter")) {
+                cycleText = "/qtr";
+            } else if (normalizedCycle.startsWith("year") || normalizedCycle.startsWith("annual")) {
+                cycleText = "/yr";
+            } else if (normalizedCycle.startsWith("month")) {
+                cycleText = "/mo";
+            } else if (rawCycle.trim()) {
+                cycleText = rawCycle.trim().startsWith("/") ? rawCycle.trim() : `/${rawCycle.trim().toLowerCase()}`;
+            }
+
+            if (dateEl && dateEl.textContent.trim().startsWith("Next Billing Date:")) {
+                dateEl.textContent = dateEl.textContent.trim().replace(/^Next Billing Date:\s*/i, "Renewal: ");
+            }
+
+            const thumb = document.createElement("div");
+            thumb.className = "dash-sub-thumb";
+            thumb.textContent = initial;
+
+            const meta = document.createElement("div");
+            meta.className = "dash-sub-meta";
+            if (nameEl) meta.appendChild(nameEl);
+            if (dateEl) meta.appendChild(dateEl);
+
+            const priceWrap = document.createElement("div");
+            priceWrap.className = "dash-sub-price-wrap";
+            if (priceEl) priceWrap.appendChild(priceEl);
+
+            const cycleEl = document.createElement("span");
+            cycleEl.className = "dash-sub-cycle";
+            cycleEl.textContent = cycleText;
+            priceWrap.appendChild(cycleEl);
+
+            card.innerHTML = "";
+            card.appendChild(thumb);
+            card.appendChild(meta);
+            card.appendChild(priceWrap);
+        });
+    }
+
+    applyCardBillingCycles();
+})();
+</script>
 {% endblock %}
