@@ -27,4 +27,586 @@
         </div>
     </div>
 </div>
+
+<style>
+/* Fix squished top nav icons/links */
+nav,
+.nav,
+.navbar,
+.top-nav,
+.nav-bar,
+header nav,
+.nav-links {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 32px !important;
+    padding: 14px 20px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+nav a,
+.nav a,
+.navbar a,
+.top-nav a,
+.nav-bar a,
+header nav a,
+.nav-links a {
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 4px 10px !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+}
+
+.deleteSubscription {
+    background-color: #0A0A0F !important;
+    color: #FFFFFF !important;
+    min-height: 75vh;
+    padding: 28px 16px 44px 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.deleteSubscription > h2 {
+    color: #78AFEF !important;
+    margin: 8px 0 22px 0;
+    text-align: center;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.deleteSubscription .subscription-card {
+    background-color: #1A1A24 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #2E2E3E !important;
+    border-radius: 16px !important;
+    padding: 26px !important;
+    max-width: 420px !important;
+    width: 100% !important;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 16px !important;
+}
+
+.deleteSubscription label {
+    color: #78AFEF !important;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.deleteSubscription select#name,
+.deleteSubscription input#name {
+    width: 100% !important;
+    padding: 12px 14px !important;
+    border-radius: 8px !important;
+    border: 1px solid #3A3A4E !important;
+    background-color: #0A0A0F !important;
+    color: #FFFFFF !important;
+    font-size: 14px !important;
+    box-sizing: border-box;
+}
+
+.deleteSubscription select#name option {
+    background-color: #1A1A24;
+    color: #FFFFFF;
+}
+
+.deleteSubscription #submit-button {
+    width: 100% !important;
+    margin-top: 8px;
+    padding: 13px 16px !important;
+    border-radius: 10px !important;
+    border: 1px solid #FF7070 !important;
+    background-color: #A80000 !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    font-size: 15px !important;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.deleteSubscription #submit-button:hover {
+    background-color: #C40000 !important;
+}
+
+/* Confirm Deletion screen with generous vertical spacing */
+.delete-confirm-screen {
+    background-color: #0A0A0F !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 12px 8px !important;
+    max-width: 390px !important;
+    width: 100% !important;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 20px !important;
+}
+
+.delete-confirm-heading {
+    margin: 0 !important;
+    color: #78AFEF !important;
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+}
+
+.delete-confirm-subtext {
+    margin: 0 !important;
+    color: #6B9FE8 !important;
+    font-size: 13.5px !important;
+    text-align: center !important;
+    line-height: 1.45 !important;
+}
+
+.delete-confirm-warning {
+    background-color: #FBF4D5;
+    color: #4A3F14;
+    border: 1px solid #D5C482;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.delete-confirm-pw-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px !important;
+}
+
+.delete-confirm-pw-label {
+    display: block !important;
+    color: #78AFEF !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-align: left !important;
+    margin: 0 !important;
+}
+
+.delete-confirm-pw-box {
+    background-color: #FFFFFF;
+    color: #0A0A0F;
+    border: 1.5px solid #D9383A;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+}
+
+.delete-confirm-pw-box input {
+    flex: 1;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    color: #0A0A0F !important;
+    font-size: 15px !important;
+    padding: 0 !important;
+    width: 100%;
+    min-width: 0;
+}
+
+.delete-confirm-pw-alert {
+    color: #D9383A;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.delete-confirm-error {
+    margin: 4px 0 0 0;
+    color: #FF7070;
+    font-size: 12.5px;
+    text-align: left;
+}
+
+.delete-confirm-trigger-btn {
+    width: 100%;
+    margin-top: 6px;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 10px;
+    background-color: #FF7474;
+    color: #0A0A0F;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.delete-confirm-trigger-btn:hover {
+    background-color: #FF5B5B;
+}
+
+.delete-confirm-back-btn {
+    background: transparent !important;
+    border: none !important;
+    color: #78AFEF !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+    padding: 8px 14px !important;
+    margin-top: 2px;
+    text-align: center !important;
+    align-self: center !important;
+    width: auto !important;
+}
+
+.delete-confirm-back-btn:hover {
+    text-decoration: underline !important;
+}
+
+/* Final confirmation modal */
+.delete-final-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.78);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.delete-final-modal-card {
+    background-color: #FFFFFF;
+    color: #0A0A0F;
+    border-radius: 20px;
+    max-width: 390px;
+    width: 100%;
+    padding: 28px 24px;
+    box-sizing: border-box;
+    text-align: center;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.8);
+}
+
+.delete-final-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 14px auto;
+    border-radius: 999px;
+    background-color: #A80000;
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.delete-final-title {
+    margin: 0 0 10px 0;
+    color: #0A0A0F;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.delete-final-body {
+    margin: 0 0 20px 0;
+    color: #2B2B33;
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+.delete-final-yes-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 10px;
+    background-color: #A80000;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 12px;
+    box-sizing: border-box;
+}
+
+.delete-final-yes-btn:hover:not(:disabled) {
+    background-color: #C40000;
+}
+
+.delete-final-cancel-btn {
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 10px;
+    border: 1px solid #B8B8C2;
+    background-color: #FFFFFF;
+    color: #0A0A0F;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.delete-final-cancel-btn:hover {
+    background-color: #F3F4F8;
+}
+</style>
+
+<script>
+(function initDeleteSubscriptionUI() {
+    async function setupDeleteView() {
+        const nameInput = document.getElementById("name");
+        const submitBtn = document.getElementById("submit-button");
+        if (!nameInput || !submitBtn) return;
+
+        const card = nameInput.closest(".subscription-card") || nameInput.parentElement;
+        if (!card) return;
+
+        const pageBody = document.querySelector("body.deleteSubscription") || document.querySelector(".deleteSubscription");
+        const pageTitle = pageBody ? pageBody.querySelector("h2") : null;
+
+        let nameSelect = nameInput;
+        if (nameInput.tagName !== "SELECT") {
+            const select = document.createElement("select");
+            select.id = nameInput.id;
+            select.name = nameInput.name;
+            select.className = nameInput.className;
+
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "Select an existing subscription";
+            placeholder.disabled = true;
+            placeholder.selected = true;
+            select.appendChild(placeholder);
+
+            nameInput.replaceWith(select);
+            nameSelect = select;
+        }
+
+        const confirmCard = document.createElement("div");
+        confirmCard.className = `${card.className} delete-confirm-screen`;
+        confirmCard.style.display = "none";
+        confirmCard.innerHTML = `
+            <h3 class="delete-confirm-heading">Confirm Deletion</h3>
+            <p id="confirm-delete-text" class="delete-confirm-subtext">Enter your password to confirm account deletion</p>
+            <div class="delete-confirm-warning">
+                <span>&#9888;</span>
+                <span>This action is permanent and cannot be reversed</span>
+            </div>
+            <div class="delete-confirm-pw-group">
+                <label for="delete-confirm-password" class="delete-confirm-pw-label">Confirm Password</label>
+                <div class="delete-confirm-pw-box">
+                    <span>&#128274;</span>
+                    <input id="delete-confirm-password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password">
+                    <span class="delete-confirm-pw-alert">!</span>
+                </div>
+                <p id="delete-pw-error" class="delete-confirm-error" style="display: none;"></p>
+            </div>
+            <button id="open-final-delete-modal" class="delete-confirm-trigger-btn" type="button">&#128465; Delete Subscription</button>
+            <button id="confirm-delete-no" class="delete-confirm-back-btn" type="button">Cancel</button>
+        `;
+        card.after(confirmCard);
+
+        const modalBackdrop = document.createElement("div");
+        modalBackdrop.id = "delete-final-modal";
+        modalBackdrop.className = "delete-final-modal-backdrop";
+        modalBackdrop.innerHTML = `
+            <div class="delete-final-modal-card" role="dialog" aria-modal="true">
+                <div class="delete-final-icon">&#9888;</div>
+                <h3 class="delete-final-title">Delete Subscription?</h3>
+                <p id="delete-final-modal-message" class="delete-final-body">
+                    This will permanently remove this subscription and its saved data. This cannot be undone.
+                </p>
+                <button type="button" id="final-confirm-delete-btn" class="delete-final-yes-btn">&#9888; Yes, Delete Subscription</button>
+                <button type="button" id="final-cancel-delete-btn" class="delete-final-cancel-btn">Cancel</button>
+            </div>
+        `;
+        document.body.appendChild(modalBackdrop);
+
+        const errEl = document.createElement("p");
+        errEl.style.color = "#FF7070";
+        errEl.style.fontSize = "13px";
+        errEl.style.margin = "8px 0 0 0";
+        errEl.style.display = "none";
+        submitBtn.after(errEl);
+
+        const subMap = new Map();
+        try {
+            const res = await fetch("/updateSubscription/items", { credentials: "same-origin" });
+            if (res.ok) {
+                const data = await res.json();
+                const subs = Array.isArray(data)
+                    ? data
+                    : (Array.isArray(data.subscriptions) ? data.subscriptions : []);
+                subs.forEach((sub, idx) => {
+                    const key = sub.id !== undefined ? String(sub.id) : String(idx);
+                    subMap.set(key, sub);
+
+                    const opt = document.createElement("option");
+                    opt.value = sub.name || "";
+                    opt.textContent = sub.name || `Subscription #${key}`;
+                    opt.dataset.subKey = key;
+                    nameSelect.appendChild(opt);
+                });
+            }
+        } catch (_) {}
+
+        // Auto-select subscription if navigated from dashboard popup (?id=... or ?name=...)
+        const params = new URLSearchParams(window.location.search);
+        const targetId = (params.get("id") || params.get("subscription_id") || "").trim();
+        const targetName = (params.get("name") || "").trim().toLowerCase();
+
+        if (nameSelect && nameSelect.tagName === "SELECT" && (targetId || targetName)) {
+            const matchedOption = Array.from(nameSelect.options).find((opt) => {
+                if (!opt.value) return false;
+                const keyMatch = targetId && opt.dataset && opt.dataset.subKey === targetId;
+                const nameMatch = targetName && opt.value.trim().toLowerCase() === targetName;
+                return Boolean(keyMatch || nameMatch);
+            });
+
+            if (matchedOption) {
+                nameSelect.value = matchedOption.value;
+                nameSelect.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+        }
+
+        let selectedSub = null;
+        const pwInput = document.getElementById("delete-confirm-password");
+        const pwErr = document.getElementById("delete-pw-error");
+        const triggerBtn = document.getElementById("open-final-delete-modal");
+        const confirmNo = document.getElementById("confirm-delete-no");
+        const modalMsg = document.getElementById("delete-final-modal-message");
+        const finalYes = document.getElementById("final-confirm-delete-btn");
+        const finalCancel = document.getElementById("final-cancel-delete-btn");
+
+        function getChosenName() {
+            const chosen = nameSelect.tagName === "SELECT"
+                ? nameSelect.options[nameSelect.selectedIndex]
+                : null;
+            selectedSub = chosen ? subMap.get(chosen.dataset.subKey) : null;
+            return selectedSub ? (selectedSub.name || "") : (nameSelect.value || "").trim();
+        }
+
+        submitBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            errEl.style.display = "none";
+
+            const chosenName = getChosenName();
+            if (!chosenName) {
+                errEl.textContent = "Please select a subscription to delete.";
+                errEl.style.display = "block";
+                return;
+            }
+
+            if (pwInput) pwInput.value = "";
+            if (pwErr) {
+                pwErr.textContent = "";
+                pwErr.style.display = "none";
+            }
+            if (pageTitle) pageTitle.style.display = "none";
+            card.style.display = "none";
+            confirmCard.style.display = "block";
+        });
+
+        if (triggerBtn) {
+            triggerBtn.addEventListener("click", () => {
+                const pwd = pwInput ? pwInput.value : "";
+                if (!pwd) {
+                    if (pwErr) {
+                        pwErr.textContent = "Please enter your password to continue.";
+                        pwErr.style.display = "block";
+                    }
+                    if (pwInput) pwInput.focus();
+                    return;
+                }
+                if (pwErr) {
+                    pwErr.textContent = "";
+                    pwErr.style.display = "none";
+                }
+                const chosenName = getChosenName() || "this subscription";
+                if (modalMsg) {
+                    modalMsg.textContent = `This will permanently remove "${chosenName}", its subscription details, and saved data. This cannot be undone.`;
+                }
+                modalBackdrop.style.display = "flex";
+            });
+        }
+
+        if (confirmNo) {
+            confirmNo.addEventListener("click", () => {
+                confirmCard.style.display = "none";
+                if (pageTitle) pageTitle.style.display = "block";
+                card.style.display = "block";
+            });
+        }
+
+        if (finalCancel) {
+            finalCancel.addEventListener("click", () => {
+                modalBackdrop.style.display = "none";
+            });
+        }
+
+        modalBackdrop.addEventListener("click", (e) => {
+            if (e.target === modalBackdrop) {
+                modalBackdrop.style.display = "none";
+            }
+        });
+
+        if (finalYes) {
+            finalYes.addEventListener("click", async () => {
+                const chosenName = getChosenName();
+                const pwd = pwInput ? pwInput.value : "";
+                modalBackdrop.style.display = "none";
+
+                const formData = new FormData();
+                formData.append("name", chosenName);
+                formData.append("password", pwd);
+                if (selectedSub && selectedSub.id !== undefined) {
+                    formData.append("subscription_id", String(selectedSub.id));
+                }
+
+                finalYes.disabled = true;
+                try {
+                    const res = await fetch("/deleteSubscription", {
+                        method: "POST",
+                        body: formData,
+                        credentials: "same-origin"
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        if (pwErr) {
+                            pwErr.textContent = data.error || "Incorrect password. Please try again.";
+                            pwErr.style.display = "block";
+                        }
+                        finalYes.disabled = false;
+                        return;
+                    }
+                    window.location.href = data.redirect || "/dashboard";
+                } catch (_) {
+                    if (pwErr) {
+                        pwErr.textContent = "Network error while deleting subscription.";
+                        pwErr.style.display = "block";
+                    }
+                    finalYes.disabled = false;
+                }
+            });
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", setupDeleteView);
+    } else {
+        setupDeleteView();
+    }
+})();
+</script>
 {% endblock %}
