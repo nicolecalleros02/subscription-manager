@@ -45,4 +45,269 @@
         </div>
     </div>
 </div>
+
+<script>
+(function initUpdateSubscriptionUI() {
+    function convertToSelect(inputEl, options, defaultVal) {
+        if (!inputEl) return null;
+        if (inputEl.tagName === "SELECT") return inputEl;
+
+        const select = document.createElement("select");
+        select.id = inputEl.id;
+        select.name = inputEl.name;
+        select.className = inputEl.className;
+
+        options.forEach((opt) => {
+            const option = document.createElement("option");
+            if (typeof opt === "string") {
+                option.value = opt;
+                option.textContent = opt;
+                if (opt === defaultVal) option.selected = true;
+            } else {
+                option.value = opt.value;
+                option.textContent = opt.label;
+                if (opt.value === defaultVal) option.selected = true;
+            }
+            select.appendChild(option);
+        });
+
+        inputEl.replaceWith(select);
+        return select;
+    }
+
+    async function setupUpdateView() {
+        const card = document.querySelector(".updateSubscription .subscription-card");
+        const submitBtn = document.getElementById("submit-button");
+        if (!card || !submitBtn) return;
+
+        // 1. Existing subscriptions dropdown (#name)
+        let nameSelect = document.getElementById("name");
+        if (nameSelect && nameSelect.tagName !== "SELECT") {
+            const select = document.createElement("select");
+            select.id = nameSelect.id;
+            select.name = nameSelect.name;
+            select.className = nameSelect.className;
+
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "Select an existing subscription";
+            placeholder.disabled = true;
+            placeholder.selected = true;
+            select.appendChild(placeholder);
+
+            nameSelect.replaceWith(select);
+            nameSelect = select;
+        }
+
+        // 2. Currency dropdown beside #price
+        const priceEl = document.getElementById("price");
+        let currencySelect = document.getElementById("currency");
+        if (priceEl && !currencySelect) {
+            priceEl.type = "number";
+            priceEl.step = "0.01";
+            priceEl.min = "0";
+
+            const row = document.createElement("div");
+            row.style.display = "flex";
+            row.style.gap = "8px";
+            row.style.width = "100%";
+
+            currencySelect = document.createElement("select");
+            currencySelect.id = "currency";
+            currencySelect.name = "currency";
+            currencySelect.style.width = "auto";
+            currencySelect.style.minWidth = "105px";
+
+            [
+                { value: "USD", label: "USD ($)" },
+                { value: "EUR", label: "EUR (€)" },
+                { value: "GBP", label: "GBP (£)" },
+                { value: "CAD", label: "CAD ($)" },
+                { value: "MXN", label: "MXN ($)" }
+            ].forEach(({ value, label }) => {
+                const opt = document.createElement("option");
+                opt.value = value;
+                opt.textContent = label;
+                currencySelect.appendChild(opt);
+            });
+
+            priceEl.parentNode.insertBefore(row, priceEl);
+            row.appendChild(currencySelect);
+            row.appendChild(priceEl);
+            priceEl.style.flex = "1";
+            priceEl.style.minWidth = "0";
+        }
+
+        // 3. Billing Cycle & Category dropdowns
+        const cycleSelect = convertToSelect(
+            document.getElementById("cycle"),
+            ["Weekly", "Monthly", "Quarterly", "Yearly"],
+            "Monthly"
+        );
+        const categorySelect = convertToSelect(
+            document.getElementById("category"),
+            ["Entertainment", "Music", "Productivity", "Cloud Storage", "Utilities", "Fitness", "Gaming", "Other"],
+            "Entertainment"
+        );
+
+        // 4. Next Billing Date picker + direct typing
+        const billDateEl = document.getElementById("billDate");
+        if (billDateEl) {
+            billDateEl.type = "date";
+            billDateEl.style.colorScheme = "dark";
+        }
+
+        // 5. Keep only the renewal toggle switch visible
+        const remindInput = document.getElementById("remind");
+        const remindLabel = card.querySelector('label[for="remind"]');
+        if (remindLabel) remindLabel.style.display = "none";
+        if (remindInput) remindInput.style.display = "none";
+
+        let toggleEl = document.getElementById("remind-toggle");
+        if (!toggleEl) {
+            const toggleCard = document.createElement("div");
+            toggleCard.className = "reminder-toggle-card";
+
+            const textWrap = document.createElement("div");
+            textWrap.className = "reminder-toggle-text";
+
+            const title = document.createElement("span");
+            title.className = "reminder-toggle-title";
+            title.textContent = "Remind me before renewal";
+
+            const subtitle = document.createElement("span");
+            subtitle.className = "reminder-toggle-subtitle";
+            subtitle.textContent = "Get notified before the next payment";
+
+            textWrap.appendChild(title);
+            textWrap.appendChild(subtitle);
+
+            const switchLabel = document.createElement("label");
+            switchLabel.className = "reminder-switch";
+            switchLabel.setAttribute("aria-label", "Remind me before renewal");
+
+            toggleEl = document.createElement("input");
+            toggleEl.type = "checkbox";
+            toggleEl.id = "remind-toggle";
+            toggleEl.name = "remind_renewal_enabled";
+
+            const slider = document.createElement("span");
+            slider.className = "reminder-slider";
+
+            switchLabel.appendChild(toggleEl);
+            switchLabel.appendChild(slider);
+
+            toggleCard.appendChild(textWrap);
+            toggleCard.appendChild(switchLabel);
+            card.insertBefore(toggleCard, submitBtn);
+        }
+
+        toggleEl.addEventListener("change", () => {
+            if (!remindInput) return;
+            remindInput.value = toggleEl.checked ? (billDateEl?.value || "enabled") : "";
+        });
+
+        // 6. Populate existing subscriptions & auto-fill fields on selection
+        const subMap = new Map();
+        if (nameSelect) {
+            try {
+                const res = await fetch("/updateSubscription/items");
+                if (res.ok) {
+                    const data = await res.json();
+                    const subs = Array.isArray(data.subscriptions) ? data.subscriptions : [];
+                    subs.forEach((sub, idx) => {
+                        const key = sub.id !== undefined ? String(sub.id) : String(idx);
+                        subMap.set(key, sub);
+
+                        const opt = document.createElement("option");
+                        opt.value = sub.name || "";
+                        opt.textContent = sub.name || `Subscription #${key}`;
+                        opt.dataset.subKey = key;
+                        nameSelect.appendChild(opt);
+                    });
+                }
+            } catch (_) {}
+
+            nameSelect.addEventListener("change", () => {
+                const chosen = nameSelect.options[nameSelect.selectedIndex];
+                const sub = chosen ? subMap.get(chosen.dataset.subKey) : null;
+                if (!sub) return;
+
+                if (priceEl && sub.price !== undefined) priceEl.value = sub.price;
+                if (currencySelect && sub.currency) currencySelect.value = sub.currency;
+                if (cycleSelect && sub.billing_cycle) cycleSelect.value = sub.billing_cycle;
+                if (categorySelect && sub.category) categorySelect.value = sub.category;
+                if (billDateEl && sub.next_billing_date) billDateEl.value = sub.next_billing_date;
+
+                const urlLinkEl = document.getElementById("urlLink");
+                if (urlLinkEl) urlLinkEl.value = sub.cancellation_url || "";
+
+                const enabled = Boolean(sub.remind_renewal);
+                toggleEl.checked = enabled;
+                if (remindInput) {
+                    remindInput.value = enabled ? (sub.next_billing_date || "enabled") : "";
+                }
+            });
+        }
+
+        // 7. Submit form to POST /updateSubscription
+        if (!submitBtn.dataset.updateWired) {
+            submitBtn.dataset.updateWired = "true";
+
+            const errEl = document.createElement("p");
+            errEl.style.color = "#FF7070";
+            errEl.style.fontSize = "13px";
+            errEl.style.margin = "8px 0 0 0";
+            errEl.style.display = "none";
+            submitBtn.after(errEl);
+
+            submitBtn.addEventListener("click", async (e) => {
+                e.preventDefault();
+                errEl.style.display = "none";
+
+                const chosen = nameSelect && nameSelect.tagName === "SELECT"
+                    ? nameSelect.options[nameSelect.selectedIndex]
+                    : null;
+
+                const formData = new FormData();
+                formData.append("name", nameSelect ? nameSelect.value : "");
+                if (chosen && chosen.dataset.subKey) {
+                    formData.append("subscription_id", chosen.dataset.subKey);
+                }
+                formData.append("price", priceEl ? priceEl.value : "");
+                formData.append("currency", currencySelect ? currencySelect.value : "USD");
+                formData.append("cycle", cycleSelect ? cycleSelect.value : "Monthly");
+                formData.append("category", categorySelect ? categorySelect.value : "Other");
+                formData.append("billDate", billDateEl ? billDateEl.value : "");
+                formData.append("urlLink", document.getElementById("urlLink")?.value || "");
+                formData.append("remind", remindInput ? remindInput.value : "");
+                formData.append("remind_renewal_enabled", toggleEl.checked ? "true" : "false");
+
+                try {
+                    const res = await fetch("/updateSubscription", {
+                        method: "POST",
+                        body: formData
+                    });
+                    const data = await res.json();
+                    if (!res.ok) {
+                        errEl.textContent = data.error || "Could not update subscription.";
+                        errEl.style.display = "block";
+                        return;
+                    }
+                    window.location.href = data.redirect || "/dashboard";
+                } catch (_) {
+                    errEl.textContent = "Network error while updating subscription.";
+                    errEl.style.display = "block";
+                }
+            });
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", setupUpdateView);
+    } else {
+        setupUpdateView();
+    }
+})();
+</script>
 {% endblock %}
