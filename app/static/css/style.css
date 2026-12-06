@@ -494,3 +494,156 @@ body {
     outline: 2px solid #FFFFFF; /* Surface White */
     outline-offset: 2px;
 }
+
+/* Update Subscription UI Design Match */
+.updateSubscription {
+    background-color: #0A0A0F;
+    color: #FFFFFF;
+    margin: 0;
+}
+
+.updateSubscription h2 {
+    color: #7BAFEF;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 24px auto 20px auto;
+}
+
+.updateSubscription .subscription-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    max-width: 420px;
+    margin: 0 auto 40px auto;
+    padding: 0 20px;
+    background-color: #0A0A0F;
+    color: #FFFFFF;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.updateSubscription .subscription-card label {
+    grid-area: auto;
+    font-size: 14px;
+    font-weight: 600;
+    color: #7BAFEF;
+    margin: 12px 0 4px 0;
+}
+
+.updateSubscription .subscription-card input,
+.updateSubscription .subscription-card select {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: #FFFFFF;
+    background-color: #0A0A0F;
+    border: 1px solid #A6B3C4;
+    border-radius: 10px;
+    box-sizing: border-box;
+    outline: none;
+    color-scheme: dark;
+}
+
+.updateSubscription .subscription-card input:focus,
+.updateSubscription .subscription-card select:focus {
+    border-color: #7BAFEF;
+    box-shadow: 0 0 0 1px #7BAFEF;
+}
+
+.updateSubscription #submit-button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    background-color: #7BAFEF;
+    color: #0A0A0F;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+/* Update Subscription Reminder Toggle */
+.updateSubscription .reminder-toggle-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    background-color: #0A0A0F;
+    border: 1px solid #A6B3C4;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.updateSubscription .reminder-toggle-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.updateSubscription .reminder-toggle-title {
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.updateSubscription .reminder-toggle-subtitle {
+    color: #A6B3C4;
+    font-size: 12px;
+}
+
+.updateSubscription .reminder-switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 28px;
+    flex-shrink: 0;
+}
+
+.updateSubscription .reminder-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.updateSubscription .reminder-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #2A2E39;
+    border: 1px solid #A6B3C4;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.updateSubscription .reminder-slider::before {
+    content: "";
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #FFFFFF;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+}
+
+.updateSubscription .reminder-switch input:checked + .reminder-slider {
+    background-color: #7BAFEF;
+    border-color: #7BAFEF;
+}
+
+.updateSubscription .reminder-switch input:checked + .reminder-slider::before {
+    transform: translateX(20px);
+    background-color: #0A0A0F;
+}
+
+/* Hide Remind Renewal Box on Update Subscription */
+.updateSubscription .subscription-card label[for="remind"],
+.updateSubscription .subscription-card #remind {
+    display: none;
+}
