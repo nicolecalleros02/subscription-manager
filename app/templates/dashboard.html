@@ -601,4 +601,402 @@ header nav a,
     applyCardBillingCycles();
 })();
 </script>
+
+<style>
+.sub-detail-20-backdrop {
+    display: none !important;
+    position: fixed !important;
+    inset: 0 !important;
+    background: #0A0A0F !important;
+    z-index: 1200 !important;
+    overflow-y: auto !important;
+    padding: 18px 16px 36px 16px !important;
+    box-sizing: border-box !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+}
+
+.sub-detail-20-backdrop.is-open {
+    display: flex !important;
+}
+
+.sub-detail-20-shell {
+    width: 100% !important;
+    max-width: 420px !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    box-sizing: border-box !important;
+}
+
+.sub-detail-20-topbar {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 36px !important;
+    margin-bottom: 4px !important;
+}
+
+.sub-detail-20-back {
+    position: absolute !important;
+    left: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    color: #78AFEF !important;
+    font-size: 16px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    padding: 6px 8px !important;
+}
+
+.sub-detail-20-heading {
+    margin: 0 !important;
+    color: #78AFEF !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+}
+
+.sub-detail-20-white-card {
+    background: #FFFFFF !important;
+    color: #0A0A0F !important;
+    border-radius: 16px !important;
+    padding: 16px 18px !important;
+    box-sizing: border-box !important;
+}
+
+.sub-detail-20-header-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+}
+
+.sub-detail-20-icon-box {
+    width: 54px !important;
+    height: 54px !important;
+    border-radius: 12px !important;
+    background: #78AFEF !important;
+    flex-shrink: 0 !important;
+}
+
+.sub-detail-20-title {
+    margin: 0 0 6px 0 !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    color: #0A0A0F !important;
+    line-height: 1.2 !important;
+}
+
+.sub-detail-20-cat-pill {
+    display: inline-block !important;
+    background: #78AFEF !important;
+    color: #0A0A0F !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+}
+
+.sub-detail-20-rows {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+.sub-detail-20-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 13px 0 !important;
+    border-bottom: 1px solid #ECEEF2 !important;
+    font-size: 14px !important;
+}
+
+.sub-detail-20-row:first-child {
+    padding-top: 2px !important;
+}
+
+.sub-detail-20-row:last-child {
+    border-bottom: none !important;
+    padding-bottom: 2px !important;
+}
+
+.sub-detail-20-label {
+    color: #374151 !important;
+    font-weight: 500 !important;
+}
+
+.sub-detail-20-val {
+    color: #0A0A0F !important;
+    font-weight: 700 !important;
+}
+
+.sub-detail-20-remind-pill {
+    display: inline-block !important;
+    padding: 4px 12px !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+
+.sub-detail-20-remind-pill.is-on {
+    background: #146C2E !important;
+    color: #FFFFFF !important;
+}
+
+.sub-detail-20-remind-pill.is-off {
+    background: #E5E7EB !important;
+    color: #374151 !important;
+}
+
+.sub-detail-20-annual-card {
+    background: #78AFEF !important;
+    color: #0A0A0F !important;
+    border-radius: 16px !important;
+    padding: 18px 20px !important;
+    box-sizing: border-box !important;
+}
+
+.sub-detail-20-annual-label {
+    margin: 0 0 6px 0 !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    color: #0A0A0F !important;
+}
+
+.sub-detail-20-annual-main {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+}
+
+.sub-detail-20-annual-amount {
+    font-size: 32px !important;
+    font-weight: 800 !important;
+    color: #0A0A0F !important;
+    line-height: 1.1 !important;
+}
+
+.sub-detail-20-annual-unit {
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    color: #0A0A0F !important;
+}
+
+.sub-detail-20-annual-note {
+    margin: 0 !important;
+    font-size: 11.5px !important;
+    color: #0A0A0F !important;
+    line-height: 1.4 !important;
+}
+
+.sub-detail-20-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 18px !important;
+    padding-top: 6px !important;
+    flex-wrap: wrap !important;
+}
+
+.sub-detail-20-edit {
+    color: #78AFEF !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    text-decoration: underline !important;
+    text-underline-offset: 4px !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 4px 6px !important;
+}
+
+.sub-detail-20-divider {
+    color: #6B7280 !important;
+    font-size: 15px !important;
+}
+
+.sub-detail-20-delete {
+    color: #FF7070 !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    text-decoration: underline !important;
+    text-underline-offset: 4px !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 4px 6px !important;
+}
+
+.sub-detail-20-cancel-page {
+    color: #78AFEF !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-decoration: underline !important;
+    text-underline-offset: 3px !important;
+}
+</style>
+
+<script>
+(function styleDetailsModalLike20() {
+    const modal = document.getElementById("sub-details-modal");
+    if (!modal) return;
+
+    const shell = modal.firstElementChild;
+    if (!shell) return;
+
+    modal.classList.add("sub-detail-20-backdrop");
+    shell.classList.add("sub-detail-20-shell");
+
+    const topRow = shell.children[0];
+    const gridBox = shell.children[1];
+    const actionRow = shell.children[2];
+    if (!topRow || !gridBox || !actionRow) return;
+
+    const nameEl = document.getElementById("detail-name");
+    const catEl = document.getElementById("detail-category");
+    const closeBtn = document.getElementById("close-detail-modal");
+    const priceEl = document.getElementById("detail-price");
+    const cycleEl = document.getElementById("detail-cycle");
+    const dateEl = document.getElementById("detail-date");
+    const remindEl = document.getElementById("detail-remind");
+    const annualEl = document.getElementById("detail-annual");
+    const editBtn = document.getElementById("detail-edit-btn");
+    const deleteBtn = document.getElementById("detail-delete-btn");
+    const cancelLink = document.getElementById("detail-cancel-link");
+
+    topRow.className = "sub-detail-20-topbar";
+    if (closeBtn) {
+        closeBtn.textContent = "Back";
+        closeBtn.className = "sub-detail-20-back";
+    }
+
+    let pageTitle = document.getElementById("sub-detail-20-page-title");
+    if (!pageTitle) {
+        pageTitle = document.createElement("h2");
+        pageTitle.id = "sub-detail-20-page-title";
+        pageTitle.className = "sub-detail-20-heading";
+        pageTitle.textContent = "Subscription Details";
+        topRow.appendChild(pageTitle);
+    }
+
+    let headerCard = document.getElementById("sub-detail-20-header-card");
+    if (!headerCard) {
+        headerCard = document.createElement("div");
+        headerCard.id = "sub-detail-20-header-card";
+        headerCard.className = "sub-detail-20-white-card";
+
+        const headerRow = document.createElement("div");
+        headerRow.className = "sub-detail-20-header-row";
+
+        const iconBox = document.createElement("div");
+        iconBox.className = "sub-detail-20-icon-box";
+
+        const titleCol = document.createElement("div");
+        if (nameEl) {
+            nameEl.className = "sub-detail-20-title";
+            titleCol.appendChild(nameEl);
+        }
+        if (catEl) {
+            catEl.className = "sub-detail-20-cat-pill";
+            titleCol.appendChild(catEl);
+        }
+
+        headerRow.appendChild(iconBox);
+        headerRow.appendChild(titleCol);
+        headerCard.appendChild(headerRow);
+        topRow.after(headerCard);
+    }
+
+    gridBox.className = "sub-detail-20-white-card sub-detail-20-rows";
+    const rows = Array.from(gridBox.children);
+    const annualRow = rows[4] || null;
+    rows.slice(0, 4).forEach((row, i) => {
+        row.className = "sub-detail-20-row";
+        const spans = row.querySelectorAll("span");
+        const strong = row.querySelector("strong");
+        if (spans[0]) {
+            spans[0].className = "sub-detail-20-label";
+            if (i === 0) spans[0].textContent = "Monthly Cost";
+        }
+        if (strong) {
+            strong.className = "sub-detail-20-val";
+        }
+    });
+
+    if (annualRow) {
+        annualRow.style.display = "none";
+    }
+
+    let annualCard = document.getElementById("sub-detail-20-annual-card");
+    if (!annualCard) {
+        annualCard = document.createElement("div");
+        annualCard.id = "sub-detail-20-annual-card";
+        annualCard.className = "sub-detail-20-annual-card";
+        annualCard.innerHTML = `
+            <p class="sub-detail-20-annual-label">ESTIMATED ANNUAL COST</p>
+            <div class="sub-detail-20-annual-main">
+                <span id="sub-detail-20-annual-num" class="sub-detail-20-annual-amount">$0.00</span>
+                <span class="sub-detail-20-annual-unit">/ year</span>
+            </div>
+            <p id="sub-detail-20-annual-note" class="sub-detail-20-annual-note"></p>
+        `;
+        gridBox.after(annualCard);
+    }
+
+    actionRow.className = "sub-detail-20-actions";
+    if (editBtn) {
+        editBtn.textContent = "Edit";
+        editBtn.className = "sub-detail-20-edit";
+    }
+    if (!document.getElementById("sub-detail-20-sep") && editBtn && deleteBtn) {
+        const sep = document.createElement("span");
+        sep.id = "sub-detail-20-sep";
+        sep.className = "sub-detail-20-divider";
+        sep.textContent = "|";
+        editBtn.after(sep);
+    }
+    if (deleteBtn) {
+        deleteBtn.className = "sub-detail-20-delete";
+    }
+    if (cancelLink) {
+        cancelLink.className = "sub-detail-20-cancel-page";
+    }
+
+    function refresh20Values() {
+        const priceNum = parseFloat((priceEl ? priceEl.textContent : "0").replace(/[^0-9.]/g, "")) || 0;
+        const cycleStr = (cycleEl ? cycleEl.textContent : "Monthly").trim() || "Monthly";
+        const remindStr = (remindEl ? remindEl.textContent : "Off").trim();
+        const isOn = remindStr.toLowerCase().includes("active") || remindStr.toLowerCase() === "on";
+
+        if (remindEl) {
+            remindEl.className = `sub-detail-20-remind-pill ${isOn ? "is-on" : "is-off"}`;
+            remindEl.textContent = isOn ? "Active (On)" : "Off";
+        }
+
+        const annualNumEl = document.getElementById("sub-detail-20-annual-num");
+        const annualNoteEl = document.getElementById("sub-detail-20-annual-note");
+        const rawAnnualText = annualEl ? annualEl.textContent : "";
+        const parsedAnnual = parseFloat(rawAnnualText.replace(/[^0-9.]/g, ""));
+        const finalAnnual = !Number.isNaN(parsedAnnual) ? parsedAnnual : priceNum * 12;
+
+        if (annualNumEl) {
+            annualNumEl.textContent = `$${finalAnnual.toFixed(2)}`;
+        }
+        if (annualNoteEl) {
+            annualNoteEl.textContent = `Based on current ${cycleStr} rate of $${priceNum.toFixed(2)}, excluding tax.`;
+        }
+    }
+
+    const observer = new MutationObserver(() => {
+        const isVisible = modal.style.display && modal.style.display !== "none";
+        modal.classList.toggle("is-open", Boolean(isVisible));
+        if (isVisible) refresh20Values();
+    });
+    observer.observe(modal, { attributes: true, attributeFilter: ["style"] });
+})();
+</script>
 {% endblock %}

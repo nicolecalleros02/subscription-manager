@@ -461,6 +461,25 @@ header nav a,
             }
         } catch (_) {}
 
+        // Auto-select subscription if navigated from dashboard popup (?id=... or ?name=...)
+        const params = new URLSearchParams(window.location.search);
+        const targetId = (params.get("id") || params.get("subscription_id") || "").trim();
+        const targetName = (params.get("name") || "").trim().toLowerCase();
+
+        if (nameSelect && nameSelect.tagName === "SELECT" && (targetId || targetName)) {
+            const matchedOption = Array.from(nameSelect.options).find((opt) => {
+                if (!opt.value) return false;
+                const keyMatch = targetId && opt.dataset && opt.dataset.subKey === targetId;
+                const nameMatch = targetName && opt.value.trim().toLowerCase() === targetName;
+                return Boolean(keyMatch || nameMatch);
+            });
+
+            if (matchedOption) {
+                nameSelect.value = matchedOption.value;
+                nameSelect.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+        }
+
         let selectedSub = null;
         const pwInput = document.getElementById("delete-confirm-password");
         const pwErr = document.getElementById("delete-pw-error");
