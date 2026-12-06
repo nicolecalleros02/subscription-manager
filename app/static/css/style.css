@@ -175,3 +175,64 @@ body {
   margin-left: 20px;
   margin-right: 20px;
 }
+/* Authentication Pages */
+.auth-container {
+    max-width: 400px;
+    margin: 60px auto;
+    padding: 30px;
+    background-color: #ffffff;
+    color: #0a0a0f;
+    border-radius: 16px;
+}
+
+.auth-container h1 {
+    text-align: center;
+    margin-top: 0;
+}
+
+.auth-container > p {
+    text-align: center;
+}
+
+.auth-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.auth-container label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.auth-container input {
+    padding: 12px;
+    border: 1px solid #a6b3c4;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.auth-container button {
+    background-color: #7bafef;
+    color: #0a0a0f;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 10px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.auth-container button:hover {
+    background-color: #6098dc;
+}
+
+.auth-container a {
+    color: #2563a6;
+}
+
+.auth-error {
+    color: #b91c1c;
+    font-size: 13px;
+    margin: 0;
+}
