@@ -7,6 +7,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Subscription Manager</title>
 
+    <script>
+        // Restore the saved color palette before the stylesheet loads.
+        try {
+            const savedPalette = localStorage.getItem("subscription-manager-palette");
+
+            // Carry the old Red preference over to Pink.
+            const palette = savedPalette === "red" ? "pink" : savedPalette;
+
+            if (["blue", "purple", "green", "orange", "pink"].includes(palette)) {
+                document.documentElement.dataset.palette = palette;
+            }
+        } catch {
+            // Use the default palette if browser storage is unavailable.
+        }
+    </script>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
@@ -19,13 +35,33 @@
         </a>
 
         <a href="/subscriptions" class="nav-item active">
-            <span class="nav-icon">💳</span>
+            <!-- Match the card icon to the navigation link color. -->
+            <svg class="nav-icon" width="22" height="22" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true" focusable="false">
+                <rect x="3" y="5.5" width="18" height="13" rx="2"/>
+                <path d="M3 10h18M7 14.5h4"/>
+            </svg>
             Subscriptions
         </a>
 
         <a href="/calendar" class="nav-item">
-            <span class="nav-icon">📅</span>
+            <!-- Match the calendar icon to the navigation link color. -->
+            <svg class="nav-icon" width="22" height="22" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true" focusable="false">
+                <rect x="3.5" y="5.5" width="17" height="15" rx="2"/>
+                <path d="M3.5 9.5h17M8 3.5v4M16 3.5v4"/>
+                <path d="M8 13h1m3.5 0h1M8 16.5h1m3.5 0h1"/>
+            </svg>
             Calendar
+        </a>
+
+        <a href="{{ url_for('settings.settings_page') }}" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">⚙</span>
+            Settings
         </a>
 
         <form action="{{ url_for('auth.logout') }}" method="POST">

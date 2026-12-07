@@ -31,7 +31,17 @@ def create_app(test_config=None):
         db.init_db()
 
     # Plug in each team member's pages
-    from .routes import auth, dashboard, subscriptions, addSubscription, updateSubscription, deleteSubscription, calendar
+    from .routes import (
+        auth,
+        dashboard,
+        subscriptions,
+        addSubscription,
+        updateSubscription,
+        deleteSubscription,
+        calendar,
+        settings,
+    )
+
     app.register_blueprint(auth.bp)
     app.register_blueprint(dashboard.bp)
     app.register_blueprint(subscriptions.bp)
@@ -39,6 +49,7 @@ def create_app(test_config=None):
     app.register_blueprint(updateSubscription.bp)
     app.register_blueprint(deleteSubscription.bp)
     app.register_blueprint(calendar.bp)
+    app.register_blueprint(settings.bp)
 
     # HTML show dates like "Nov 05, 2026" instead of "2026-11-05"
     @app.template_filter("fmt_date")
