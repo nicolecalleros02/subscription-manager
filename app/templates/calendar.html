@@ -52,6 +52,9 @@
                 {% for day in week %}
                     <div class="calendar-day {% if day.month != month %}other-month{% endif %}">
                         <span class="day-number">{{ day.day }}</span>
+                        <span class="subscription-item">{% if day in subscription_events %} {% for sub in subscription_events[day] %}</span>
+                        <span class="subscription-item">{{ sub.name }} (${{ sub.price }})</span>
+                        <span class="subscription-item">{% endfor %} {% endif %}</span>
                     </div>
                 {% endfor %}
             </div>
