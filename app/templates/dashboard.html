@@ -13,6 +13,41 @@
             <p class="active-count">{{ subscription_count }} Active Subscriptions</p>
         </div>
 
+    <!-- Search, Filter & Sort -->
+    <div class="dash-filter-bar" id="dash-filter-bar">
+        <div class="dash-search-wrap">
+            <input type="search" id="dash-search-q" class="dash-filter-input"
+                   placeholder="Search by name, category, or cycle..."
+                   aria-label="Search subscriptions">
+            <button type="button" id="dash-clear-btn" class="dash-reset-btn" style="display:none;">Clear</button>
+        </div>
+
+        <div class="dash-filter-grid">
+            <select id="dash-filter-category" class="dash-filter-select" aria-label="Filter by category">
+                <option value="">All Categories</option>
+            </select>
+            <select id="dash-filter-cycle" class="dash-filter-select" aria-label="Filter by billing cycle">
+                <option value="">All Cycles</option>
+            </select>
+            <select id="dash-filter-reminder" class="dash-filter-select" aria-label="Filter by reminders">
+                <option value="">All Reminders</option>
+                <option value="on">Reminders On</option>
+                <option value="off">Reminders Off</option>
+            </select>
+
+            <div class="dash-sort-row">
+                <select id="dash-sort-field" class="dash-filter-select" aria-label="Sort subscriptions by">
+                    <option value="date">Sort: Renewal Date</option>
+                    <option value="price">Sort: Price</option>
+                    <option value="name">Sort: Name</option>
+                    <option value="category">Sort: Category</option>
+                    <option value="cycle">Sort: Billing Cycle</option>
+                </select>
+                <button type="button" id="dash-sort-dir" class="dash-sort-dir-btn" aria-label="Toggle sort order">↑ Asc</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Subscription List -->
     <div class="subscription-list">
         {% for subscription in subscriptions %}
@@ -997,6 +1032,211 @@ header nav a,
         if (isVisible) refresh20Values();
     });
     observer.observe(modal, { attributes: true, attributeFilter: ["style"] });
+})();
+</script>
+
+<style>
+.dash-filter-bar {
+    background-color: #1A1A24;
+    border: 1px solid #2E2E3E;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+}
+.dash-search-wrap { display: flex; align-items: center; gap: 8px; }
+.dash-filter-input {
+    flex: 1; min-width: 0;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid #3A3A4E;
+    background-color: #0A0A0F;
+    color: #FFFFFF;
+    font-size: 13.5px;
+    box-sizing: border-box;
+}
+.dash-filter-input::placeholder { color: #A6B3C4; }
+.dash-filter-input:focus,
+.dash-filter-select:focus { outline: none; border-color: #78AFEF; box-shadow: 0 0 0 1px #78AFEF; }
+.dash-reset-btn {
+    background-color: #252534;
+    color: #78AFEF;
+    border: 1px solid #3A3A4E;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.dash-filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dash-filter-select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid #3A3A4E;
+    background-color: #0A0A0F;
+    color: #FFFFFF;
+    font-size: 12.5px;
+    box-sizing: border-box;
+    color-scheme: dark;
+}
+.dash-sort-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.dash-sort-row .dash-filter-select { flex: 1; }
+.dash-sort-dir-btn {
+    background-color: #78AFEF;
+    color: #0A0A0F;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.dash-empty-msg {
+    display: none;
+    text-align: center;
+    color: #A6B3C4;
+    font-size: 14px;
+    padding: 18px 0;
+}
+</style>
+
+<script>
+(function dashboardSearchFilterSort() {
+    const subList = document.querySelector(".dashboard .subscription-list");
+    const searchInput = document.getElementById("dash-search-q");
+    if (!subList || !searchInput) return;
+
+    const clearBtn = document.getElementById("dash-clear-btn");
+    const catSel = document.getElementById("dash-filter-category");
+    const cycleSel = document.getElementById("dash-filter-cycle");
+    const remSel = document.getElementById("dash-filter-reminder");
+    const sortSel = document.getElementById("dash-sort-field");
+    const dirBtn = document.getElementById("dash-sort-dir");
+
+    let order = "asc";
+
+    const emptyMsg = document.createElement("p");
+    emptyMsg.className = "dash-empty-msg";
+    emptyMsg.textContent = "No subscriptions match your search.";
+    subList.after(emptyMsg);
+
+    const getCards = () => Array.from(subList.querySelectorAll(".subscription-card"));
+
+    // Tag each card with its data once, before any re-ordering.
+    function tagCards(subs) {
+        getCards().forEach((card, i) => {
+            const s = subs[i];
+            const nameEl = card.querySelector(".subscription-name");
+            const priceEl = card.querySelector(".subscription-price");
+            card.dataset.fName = (s && s.name) || (nameEl ? nameEl.textContent.trim() : "");
+            card.dataset.fPrice = s && s.price != null
+                ? s.price
+                : (parseFloat((priceEl ? priceEl.textContent : "0").replace(/[^0-9.]/g, "")) || 0);
+            card.dataset.fCat = (s && s.category) || "Other";
+            card.dataset.fCycle = (s && s.billing_cycle) || "Monthly";
+            card.dataset.fDate = (s && s.next_billing_date) || "";
+            card.dataset.fRemind = s && s.remind_renewal ? "on" : "off";
+        });
+    }
+
+    function fillSelect(sel, values) {
+        [...new Set(values)].filter(Boolean).sort((a, b) => a.localeCompare(b)).forEach((v) => {
+            const opt = document.createElement("option");
+            opt.value = v;
+            opt.textContent = v;
+            sel.appendChild(opt);
+        });
+    }
+
+    function dateTs(str) {
+        const ts = Date.parse(str);
+        return Number.isNaN(ts) ? Number.MAX_SAFE_INTEGER : ts;
+    }
+
+    function apply() {
+        const q = searchInput.value.trim().toLowerCase();
+        const cat = catSel.value.toLowerCase();
+        const cyc = cycleSel.value.toLowerCase();
+        const rem = remSel.value;
+        const field = sortSel.value;
+        const dir = order === "desc" ? -1 : 1;
+
+        const items = getCards().map((card, idx) => ({
+            card, idx,
+            name: card.dataset.fName || "",
+            price: parseFloat(card.dataset.fPrice) || 0,
+            category: card.dataset.fCat || "",
+            cycle: card.dataset.fCycle || "",
+            date: dateTs(card.dataset.fDate || ""),
+            remind: card.dataset.fRemind
+        }));
+
+        let visibleCount = 0;
+        items.forEach((it) => {
+            const hay = `${it.name} ${it.category} ${it.cycle}`.toLowerCase();
+            const show =
+                (!q || hay.includes(q)) &&
+                (!cat || it.category.toLowerCase() === cat) &&
+                (!cyc || it.cycle.toLowerCase() === cyc) &&
+                (!rem || it.remind === rem);
+            if (show) {
+                it.card.style.removeProperty("display");
+            } else {
+                it.card.style.setProperty("display", "none", "important");
+            }
+            if (show) visibleCount++;
+        });
+
+        items.sort((a, b) => {
+            let c = 0;
+            if (field === "price") c = a.price - b.price;
+            else if (field === "name") c = a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+            else if (field === "category") c = a.category.localeCompare(b.category, undefined, { sensitivity: "base" });
+            else if (field === "cycle") c = a.cycle.localeCompare(b.cycle, undefined, { sensitivity: "base" });
+            else c = a.date - b.date;
+            return (c || a.idx - b.idx) * dir;
+        });
+        items.forEach((it) => subList.appendChild(it.card));
+
+        emptyMsg.style.display = items.length && visibleCount === 0 ? "block" : "none";
+        clearBtn.style.display = (q || cat || cyc || rem) ? "inline-block" : "none";
+    }
+
+    searchInput.addEventListener("input", apply);
+    [catSel, cycleSel, remSel, sortSel].forEach((el) => el.addEventListener("change", apply));
+
+    dirBtn.addEventListener("click", () => {
+        order = order === "asc" ? "desc" : "asc";
+        dirBtn.textContent = order === "asc" ? "↑ Asc" : "↓ Desc";
+        apply();
+    });
+
+    clearBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        catSel.value = cycleSel.value = remSel.value = "";
+        apply();
+    });
+
+    (async function init() {
+        let subs = [];
+        try {
+            const res = await fetch("/updateSubscription/items", { credentials: "same-origin" });
+            if (res.ok) {
+                const data = await res.json();
+                subs = Array.isArray(data.subscriptions) ? data.subscriptions : [];
+            }
+        } catch (_) {}
+        tagCards(subs);
+        fillSelect(catSel, subs.map((s) => s.category || "Other"));
+        fillSelect(cycleSel, subs.map((s) => s.billing_cycle || "Monthly"));
+        apply();
+    })();
 })();
 </script>
 {% endblock %}
