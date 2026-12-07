@@ -22,6 +22,7 @@
             <button type="button" id="dash-clear-btn" class="dash-reset-btn" style="display:none;">Clear</button>
         </div>
 
+        <!--Sort & Filter Options-->
         <div class="dash-filter-grid">
             <select id="dash-filter-category" class="dash-filter-select" aria-label="Filter by category">
                 <option value="">All Categories</option>
@@ -35,6 +36,7 @@
                 <option value="off">Reminders Off</option>
             </select>
 
+            <!--Sort Options-->
             <div class="dash-sort-row">
                 <select id="dash-sort-field" class="dash-filter-select" aria-label="Sort subscriptions by">
                     <option value="date">Sort: Renewal Date</option>
@@ -60,6 +62,7 @@
     </div>
 </div>
 
+<!--Subscription Details Modal-->
 <div id="sub-details-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:999; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#1A1A24; color:#FFFFFF; border:1px solid #2E2E3E; border-radius:14px; width:100%; max-width:440px; padding:22px; box-sizing:border-box;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px;">
@@ -70,6 +73,7 @@
             <button type="button" id="close-detail-modal" style="background:transparent; color:#FFFFFF; border:1px solid #3A3A4E; border-radius:8px; padding:6px 10px; cursor:pointer;">Close</button>
         </div>
 
+        <!--Subscription Details-->
         <div style="background:#0A0A0F; border-radius:10px; padding:14px; margin-bottom:14px; display:grid; gap:10px; font-size:14px;">
             <div style="display:flex; justify-content:space-between;">
                 <span style="color:#A6B3C4;">Price</span>
@@ -93,6 +97,7 @@
             </div>
         </div>
 
+        <!--Subscription Action Buttons-->
         <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
             <a id="detail-cancel-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none; text-decoration:none; background:#252534; color:#78AFEF; border:1px solid #78AFEF; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:600;">Cancellation Page</a>
             <a id="detail-edit-btn" href="/updateSubscription" style="text-decoration:none; background:#78AFEF; color:#0A0A0F; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:700;">Update</a>
@@ -101,6 +106,7 @@
     </div>
 </div>
 
+<!--Script for Dashboard Enhancements-->
 <script>
 (function initDashboardDetailsPopupMatch() {
     const modal = document.getElementById("sub-details-modal");
@@ -148,6 +154,7 @@
         editBtn.href = subId ? `/updateSubscription?id=${encodeURIComponent(subId)}` : "/updateSubscription";
         deleteBtn.href = subId ? `/deleteSubscription?id=${encodeURIComponent(subId)}` : "/deleteSubscription";
 
+        <!--Set cancellation link visibility-->
         if (cancelUrl) {
             cancelLink.href = cancelUrl;
             cancelLink.style.display = "inline-block";
@@ -158,6 +165,7 @@
         modal.style.display = "flex";
     }
 
+    <!--Fetch subscription data and attach click events to cards-->
     (async function attachCardClicks() {
         let fetchedSubs = [];
         try {
@@ -193,7 +201,9 @@
 })();
 </script>
 
+
 <style>
+<!--Dashboard Styles-->
 .dashboard {
     background-color: #0A0A0F;
     color: #FFFFFF;

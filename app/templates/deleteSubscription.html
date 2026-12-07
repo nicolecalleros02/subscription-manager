@@ -65,6 +65,7 @@ header nav a,
     text-decoration: none !important;
 }
 
+/* Delete Subscription Page Styles */
 .deleteSubscription {
     background-color: #0A0A0F !important;
     color: #FFFFFF !important;
@@ -77,6 +78,7 @@ header nav a,
     justify-content: flex-start;
 }
 
+/* Delete Subscription Form Styles */
 .deleteSubscription > h2 {
     color: #78AFEF !important;
     margin: 8px 0 22px 0;
@@ -85,6 +87,7 @@ header nav a,
     font-weight: 700;
 }
 
+/* Delete Subscription Card Styles */
 .deleteSubscription .subscription-card {
     background-color: #1A1A24 !important;
     color: #FFFFFF !important;
@@ -99,12 +102,14 @@ header nav a,
     gap: 16px !important;
 }
 
+/* Delete Subscription Form Elements */
 .deleteSubscription label {
     color: #78AFEF !important;
     font-weight: 600;
     margin-bottom: 2px;
 }
 
+/* Delete Subscription Input and Select Styles */
 .deleteSubscription select#name,
 .deleteSubscription input#name {
     width: 100% !important;
@@ -117,11 +122,13 @@ header nav a,
     box-sizing: border-box;
 }
 
+/* Delete Subscription Select Option Styles */
 .deleteSubscription select#name option {
     background-color: #1A1A24;
     color: #FFFFFF;
 }
 
+/* Delete Subscription Submit Button Styles */
 .deleteSubscription #submit-button {
     width: 100% !important;
     margin-top: 8px;
@@ -362,6 +369,7 @@ header nav a,
 }
 </style>
 
+/* Delete Subscription Page Styles */
 <script>
 (function initDeleteSubscriptionUI() {
     async function setupDeleteView() {
@@ -393,6 +401,7 @@ header nav a,
             nameSelect = select;
         }
 
+        /* Create a confirmation card that appears after the user clicks "Delete Subscription" */
         const confirmCard = document.createElement("div");
         confirmCard.className = `${card.className} delete-confirm-screen`;
         confirmCard.style.display = "none";
@@ -417,6 +426,7 @@ header nav a,
         `;
         card.after(confirmCard);
 
+        /* Create a modal that appears after the user clicks "Delete Subscription" and enters their password */
         const modalBackdrop = document.createElement("div");
         modalBackdrop.id = "delete-final-modal";
         modalBackdrop.className = "delete-final-modal-backdrop";
@@ -433,6 +443,7 @@ header nav a,
         `;
         document.body.appendChild(modalBackdrop);
 
+        /* Create an error message element that appears below the "Delete Subscription" button if no subscription is selected */
         const errEl = document.createElement("p");
         errEl.style.color = "#FF7070";
         errEl.style.fontSize = "13px";
@@ -461,7 +472,7 @@ header nav a,
             }
         } catch (_) {}
 
-        // Auto-select subscription if navigated from dashboard popup (?id=... or ?name=...)
+        // Auto-select subscription if navigated from dashboard popup)
         const params = new URLSearchParams(window.location.search);
         const targetId = (params.get("id") || params.get("subscription_id") || "").trim();
         const targetName = (params.get("name") || "").trim().toLowerCase();
@@ -480,6 +491,7 @@ header nav a,
             }
         }
 
+        /* Set up event listeners for the delete subscription flow */
         let selectedSub = null;
         const pwInput = document.getElementById("delete-confirm-password");
         const pwErr = document.getElementById("delete-pw-error");
@@ -518,6 +530,7 @@ header nav a,
             confirmCard.style.display = "block";
         });
 
+        /* Set up event listeners for the final confirmation modal */
         if (triggerBtn) {
             triggerBtn.addEventListener("click", () => {
                 const pwd = pwInput ? pwInput.value : "";

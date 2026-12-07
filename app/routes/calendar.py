@@ -1,4 +1,3 @@
-
 import calendar
 from datetime import date
 
@@ -9,6 +8,7 @@ from app.models.subscription import get_subscriptions_by_user_id
 bp = Blueprint('calendar', __name__)
 
 
+# Display Calendar Page
 @bp.route('/calendar')
 def index():
     # Check whether the user is logged in

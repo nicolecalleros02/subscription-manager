@@ -16,6 +16,7 @@ from app.models.subscription import (
 
 bp = Blueprint('deleteSubscription', __name__)
 
+# Display Delete Subscription Page
 @bp.route('/deleteSubscription')
 def tempDeleteSubscription():
 
@@ -28,6 +29,7 @@ def tempDeleteSubscription():
 
     return render_template('deleteSubscription.html')
 
+# Handle Delete Subscription Submission
 @bp.route('/deleteSubscription/confirm')
 def confirmDeleteSubscriptionPage():
     user_id = session.get("user_id")
@@ -36,7 +38,6 @@ def confirmDeleteSubscriptionPage():
 
     return render_template('deleteSubscription.html')
 
-# Handle Delete Subscription Submission
 @bp.route('/deleteSubscription', methods=['POST'])
 def submitDeleteSubscription():
     user_id = session.get("user_id")
