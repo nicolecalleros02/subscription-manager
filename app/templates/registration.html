@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
+/* Registration Page Styles */
 <main class="auth-container">
     <h1>Create Account</h1>
     <p>Register to start managing your subscriptions.</p>
@@ -77,4 +78,105 @@
         <a href="{{ url_for('auth.login') }}">Login here</a>
     </p>
 </main>
+
+/* Registration Page JavaScript */
+<script>
+(function enhanceRegistrationUI() {
+    const page = document.querySelector("main.auth-container");
+    const form = page && page.querySelector("form");
+    if (!page || !form) return;
+    page.classList.add("auth-ui");
+
+    const ICONS = {
+        layers: '<path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/>',
+        mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+        lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+        eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+        eyeOff: '<path d="M3 3l18 18"/><path d="M6.6 7.6C3.9 9.3 2 12 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 3.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'
+    };
+
+    function icon(name) {
+        const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        s.setAttribute("viewBox", "0 0 24 24");
+        s.setAttribute("class", "auth-icon");
+        s.setAttribute("aria-hidden", "true");
+        s.innerHTML = ICONS[name];
+        return s;
+    }
+
+    // Header: small logo + app name, hide the old subtitle
+    const h1 = page.querySelector("h1");
+    const intro = h1 ? h1.nextElementSibling : null;
+    const brand = document.createElement("div");
+    brand.className = "auth-brand";
+    const logo = document.createElement("div");
+    logo.className = "auth-logo";
+    logo.appendChild(icon("layers"));
+    const name = document.createElement("span");
+    name.textContent = "Subscription Manager";
+    brand.append(logo, name);
+    if (h1) h1.replaceWith(brand); else page.prepend(brand);
+    if (intro && intro.tagName === "P") intro.hidden = true;
+
+    // Fields
+    const emailLabel = form.querySelector('label[for="email"]');
+    if (emailLabel) emailLabel.textContent = "Email Address";
+
+    const ICON_FOR = { full_name: "user", username: "user", email: "mail", password: "lock", confirm_password: "lock" };
+    const PLACEHOLDER = {
+        full_name: "John Doe",
+        username: "Choose a username",
+        email: "john@example.com",
+        password: "Create a secure password",
+        confirm_password: "Confirm your password"
+    };
+
+    form.querySelectorAll("input").forEach((input) => {
+        const wrap = document.createElement("div");
+        wrap.className = "auth-field";
+        input.before(wrap);
+        wrap.append(icon(ICON_FOR[input.id] || "user"), input);
+
+        if (PLACEHOLDER[input.id]) input.placeholder = PLACEHOLDER[input.id];
+
+        const next = wrap.nextElementSibling;
+        if (next && next.classList.contains("auth-error")) wrap.classList.add("has-error");
+
+        if (input.type === "password") {
+            const toggle = document.createElement("button");
+            toggle.type = "button";
+            toggle.className = "auth-toggle";
+            toggle.setAttribute("aria-label", "Show password");
+            toggle.appendChild(icon("eyeOff"));
+            toggle.addEventListener("click", () => {
+                const show = input.type === "password";
+                input.type = show ? "text" : "password";
+                toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+                toggle.replaceChildren(icon(show ? "eye" : "eyeOff"));
+            });
+            wrap.appendChild(toggle);
+        }
+    });
+
+    // Button + terms line
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit) {
+        submit.classList.add("auth-submit");
+        submit.textContent = "Create Free Account";
+        const terms = document.createElement("p");
+        terms.className = "auth-terms";
+        terms.innerHTML = 'By signing up, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.';
+        submit.after(terms);
+    }
+
+    // Footer link
+    const footer = form.nextElementSibling;
+    if (footer && footer.tagName === "P") {
+        footer.classList.add("auth-footer");
+        const a = footer.querySelector("a");
+        if (a) a.textContent = "Log In";
+    }
+})();
+</script>
 {% endblock %}

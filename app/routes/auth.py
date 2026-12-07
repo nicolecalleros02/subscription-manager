@@ -53,12 +53,12 @@ def validate_registration(full_name, username, email, password):
 
 
 # Validate login input fields
-def validate_login(username, password):
+def validate_login(email, password):
     errors = {}
 
-    # Check if username is missing or contains only whitespace
-    if not username or not username.strip():
-        errors["username"] = "Username is required."
+    # Check if email is missing or contains only whitespace
+    if not email or not email.strip():
+        errors["email"] = "Email is required."
 
     # Check if password is missing
     if not password:
@@ -114,31 +114,31 @@ def register():
 def login():
 
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
+        email = request.form.get("email", "").strip()
         password = request.form.get("password", "")
 
-        errors = validate_login(username, password)
+        errors = validate_login(email, password)
 
         # Check for validation errors before querying db
         if len(errors) == 0:
             db = get_db()
             user = db.execute(
-                "SELECT id, password_hash FROM users WHERE username = ?",
-                (username,)
+                "SELECT id, password_hash FROM users WHERE LOWER(email) = LOWER(?)",
+                (email,)
             ).fetchone()
 
             if user is None or not check_password_hash(user["password_hash"], password):
-                errors["login"] = "Invalid username or password."
+                errors["login"] = "Invalid email or password."
             else:
                 # Log user in
                 session.clear()
                 session["user_id"] = user["id"]
-                session.permanent = False 
+                session.permanent = False
 
                 return redirect(url_for("dashboard.index"))
 
-        return render_template("login.html", errors=errors, username=username)
-
+        return render_template("login.html", errors=errors, email=email)
+   
     return render_template("login.html", errors={})
 
 # User logout

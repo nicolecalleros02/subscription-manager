@@ -16,6 +16,7 @@ from app.models.subscription import (
 
 bp = Blueprint('addSubscription', __name__)
 
+# Display Add Subscription Page
 @bp.route('/addSubscription')
 def tempAddSubscription():
 
@@ -28,13 +29,14 @@ def tempAddSubscription():
 
     return render_template('addSubscription.html')
 
-# === Handle Add Subscription Submission ===
+# Handle Add Subscription Submission
 @bp.route('/addSubscription', methods=['POST'])
 def submitAddSubscription():
     user_id = session.get("user_id")
     if user_id is None:
         return {"error": "Not logged in."}, 401
 
+    # Extract and validate form data
     name = (request.form.get("name") or "").strip()
     price_raw = (request.form.get("price") or "").strip()
     billing_cycle = (request.form.get("cycle") or "Monthly").strip()

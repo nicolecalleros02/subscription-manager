@@ -34,7 +34,7 @@ const toggleModal = (person, motionEnabled) => {
 })
 }
 
-// === Add Subscription Form Enhancements ===
+// Add Subscription Form Enhancements
 (function enhanceAddSubscription() {
     function run() {
         if (!window.location.pathname.toLowerCase().includes("addsubscription")) return;
@@ -200,7 +200,7 @@ const toggleModal = (person, motionEnabled) => {
 
             const errorMsg = document.createElement("p");
             errorMsg.id = "add-sub-error";
-            errorMsg.style.color = "#FF7070"; // Soft Red from Style Guide
+            errorMsg.style.color = "#FF7070"; 
             errorMsg.style.fontSize = "13px";
             errorMsg.style.margin = "8px 0 0 0";
             errorMsg.style.display = "none";

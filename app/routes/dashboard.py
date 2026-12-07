@@ -6,8 +6,9 @@ from datetime import datetime
 # Initialize blueprint for the dashboard route
 bp = Blueprint('dashboard', __name__)
 
+# Display Dashboard Page
 @bp.route('/dashboard')
-def index():
+def index():    # Check whether the user is logged in
 
     # Get the logged-in user's ID from the session
     user_id = session.get("user_id")
@@ -40,7 +41,8 @@ def index():
         subscription_count=subscription_count
     )
 
-def _calculate_monthly_due(subscriptions, reference_date=None):
+# Helper function to calculate total monthly due from subscriptions
+def _calculate_monthly_due(subscriptions, reference_date=None): 
     now = reference_date or datetime.now()
     current_year = now.year
     current_month = now.month

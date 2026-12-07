@@ -16,6 +16,7 @@ from app.models.subscription import (
 
 bp = Blueprint('updateSubscription', __name__)
 
+# Display Update Subscription Page
 @bp.route('/updateSubscription')
 def tempUpdateSubscription():
 
@@ -28,7 +29,7 @@ def tempUpdateSubscription():
 
     return render_template('updateSubscription.html')
 
-# === Existing Subscriptions Endpoint for Update Dropdown ===
+# Existing Subscriptions Endpoint for Update Dropdown
 @bp.route('/updateSubscription/items')
 def getUpdateSubscriptionItems():
     user_id = session.get("user_id")
@@ -38,7 +39,7 @@ def getUpdateSubscriptionItems():
     subscriptions = get_subscriptions_by_user_id(user_id)
     return {"subscriptions": subscriptions}
 
-# === Handle Update Subscription Submission ===
+# Handle Update Subscription Submission
 @bp.route('/updateSubscription', methods=['POST'])
 def submitUpdateSubscription():
     user_id = session.get("user_id")
