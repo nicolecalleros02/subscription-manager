@@ -26,7 +26,7 @@ body {
 }
 
 .nav-item {
-    color: #a6b3c4;
+    color: var(--palette-accent, #7bafef);
     text-decoration: none;
     display: flex;
     flex-direction: column;
@@ -36,7 +36,7 @@ body {
 }
 
 .nav-item.active {
-    color: #7bafef;
+    color: var(--palette-accent, #7bafef);
 }
 
 .nav-icon {
@@ -57,12 +57,12 @@ body {
 }
 
 .nav-bar button.nav-item:hover {
-    color: #7bafef;
+    color: var(--palette-accent, #7bafef);
 }
 
 /* Summary */
 .summary-card {
-    background-color: #7bafef;
+    background-color: var(--palette-accent, #7bafef);
     color: #0a0a0f;
     border-radius: 16px;
     padding: 20px;
@@ -89,8 +89,8 @@ body {
 
 /* Subscription List */
 .subsctiption-title-card {
-    background-color: #7bafef;
-    color: #7bafef;
+    background-color: var(--palette-accent, #7bafef);
+    color: var(--palette-accent, #7bafef);
     border-radius: 16px;
     padding: 20px;
     margin-bottom: 30px;
@@ -228,7 +228,7 @@ body {
 }
 
 .auth-container button {
-    background-color: #7bafef;
+    background-color: var(--palette-accent, #7bafef);
     color: #0a0a0f;
     border: none;
     border-radius: 8px;
@@ -384,13 +384,13 @@ body {
 }
 
 .calendar-nav-button:hover {
-    background-color: #7bafef;
+    background-color: var(--palette-accent, #7bafef);
     color: #0a0a0f;
 }
 
 /* Add Subscription UI Design */
 .subscription-title-card {
-    color: #7BAFEF !important;
+    color: var(--palette-accent, #7BAFEF) !important;
     text-align: center;
     font-size: 20px;
     font-weight: 700;
@@ -415,7 +415,7 @@ body {
     grid-area: auto;
     font-size: 14px;
     font-weight: 600;
-    color: #7BAFEF;
+    color: var(--palette-accent, #7BAFEF);
     margin: 14px 0 4px 0;
 }
 
@@ -440,8 +440,8 @@ body {
 
 .subscription-title-card + .subscription-card input:focus,
 .subscription-title-card + .subscription-card select:focus {
-    border-color: #7BAFEF;
-    box-shadow: 0 0 0 1px #7BAFEF;
+    border-color: var(--palette-accent, #7BAFEF);
+    box-shadow: 0 0 0 1px var(--palette-accent, #7BAFEF);
 }
 
 /* Keep the currency dropdown compact next to the price input */
@@ -477,7 +477,7 @@ body {
 .subscription-title-card + .subscription-card #submit-button {
     width: 100%;
     padding: 12px;
-    background-color: #7BAFEF;
+    background-color: var(--palette-accent, #7BAFEF);
     color: #0A0A0F;
     font-size: 15px;
     font-weight: 700;
@@ -488,7 +488,7 @@ body {
 
 /* Hover outlines for Cancel & Save buttons */
 .add-sub-actions #cancel-button:hover {
-    outline: 2px solid #7BAFEF;
+    outline: 2px solid var(--palette-accent, #7BAFEF);
     outline-offset: 2px;
 }
 
@@ -507,7 +507,7 @@ body {
 
 /* Update Subscription Page */
 .updateSubscription h2 {
-    color: #7BAFEF;
+    color: var(--palette-accent, #7BAFEF);
     text-align: center;
     font-size: 20px;
     font-weight: 700;
@@ -532,7 +532,7 @@ body {
     grid-area: auto;
     font-size: 14px;
     font-weight: 600;
-    color: #7BAFEF;
+    color: var(--palette-accent, #7BAFEF);
     margin: 12px 0 4px 0;
 }
 
@@ -552,15 +552,15 @@ body {
 
 .updateSubscription .subscription-card input:focus,
 .updateSubscription .subscription-card select:focus {
-    border-color: #7BAFEF;
-    box-shadow: 0 0 0 1px #7BAFEF;
+    border-color: var(--palette-accent, #7BAFEF);
+    box-shadow: 0 0 0 1px var(--palette-accent, #7BAFEF);
 }
 
 .updateSubscription #submit-button {
     width: 100%;
     padding: 12px;
     margin-top: 20px;
-    background-color: #7BAFEF;
+    background-color: var(--palette-accent, #7BAFEF);
     color: #0A0A0F;
     font-size: 15px;
     font-weight: 700;
@@ -637,8 +637,8 @@ body {
 }
 
 .updateSubscription .reminder-switch input:checked + .reminder-slider {
-    background-color: #7BAFEF;
-    border-color: #7BAFEF;
+    background-color: var(--palette-accent, #7BAFEF);
+    border-color: var(--palette-accent, #7BAFEF);
 }
 
 .updateSubscription .reminder-switch input:checked + .reminder-slider::before {
@@ -687,7 +687,7 @@ body:has(.auth-container.auth-ui) .nav-bar {
     width: 56px;
     height: 56px;
     border-radius: 16px;
-    background-color: #7BAFEF;
+    background-color: var(--palette-accent, #7BAFEF);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -702,7 +702,7 @@ body:has(.auth-container.auth-ui) .nav-bar {
 
 .auth-container.auth-ui h1 {
     text-align: center;
-    color: #7BAFEF;
+    color: var(--palette-accent, #7BAFEF);
     font-size: 26px;
     font-weight: 700;
     margin: 0 0 10px 0;
@@ -736,14 +736,14 @@ body:has(.auth-container.auth-ui) .nav-bar {
 }
 
 .auth-container.auth-ui .auth-brand span {
-    color: #7BAFEF;
+    color: var(--palette-accent, #7BAFEF);
     font-size: 16px;
     font-weight: 700;
 }
 
 .auth-container.auth-ui label {
     display: block;
-    color: #7BAFEF;
+    color: var(--palette-accent, #7BAFEF);
     font-size: 13px;
     font-weight: 600;
     margin: 16px 0 6px 0;
@@ -763,8 +763,8 @@ body:has(.auth-container.auth-ui) .nav-bar {
 }
 
 .auth-container.auth-ui .auth-field:focus-within {
-    border-color: #7BAFEF;
-    box-shadow: 0 0 0 1px #7BAFEF;
+    border-color: var(--palette-accent, #7BAFEF);
+    box-shadow: 0 0 0 1px var(--palette-accent, #7BAFEF);
 }
 
 .auth-container.auth-ui .auth-field.has-error { border-color: #FF7070; }
@@ -802,7 +802,7 @@ body:has(.auth-container.auth-ui) .nav-bar {
     cursor: pointer;
 }
 
-.auth-container.auth-ui .auth-toggle:hover .auth-icon { color: #7BAFEF; }
+.auth-container.auth-ui .auth-toggle:hover .auth-icon { color: var(--palette-accent, #7BAFEF); }
 
 .auth-container.auth-ui .auth-link-row {
     text-align: right;
@@ -810,7 +810,7 @@ body:has(.auth-container.auth-ui) .nav-bar {
 }
 
 .auth-container.auth-ui .auth-link-row a {
-    color: #7BAFEF;
+    color: var(--palette-accent, #7BAFEF);
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
@@ -822,7 +822,7 @@ body:has(.auth-container.auth-ui) .nav-bar {
     height: 48px;
     margin-top: 24px;
     padding: 0;
-    background-color: #7BAFEF;
+    background-color: var(--palette-accent, #7BAFEF);
     color: #0A0A0F;
     border: none;
     border-radius: 12px;
@@ -844,20 +844,20 @@ body:has(.auth-container.auth-ui) .nav-bar {
 }
 
 .auth-container.auth-ui .auth-terms a {
-    color: #7BAFEF;
+    color: var(--palette-accent, #7BAFEF);
     font-weight: 700;
     text-decoration: underline;
 }
 
 .auth-container.auth-ui .auth-footer {
     text-align: center;
-    color: #7BAFEF;
+    color: var(--palette-accent, #7BAFEF);
     font-size: 14px;
     margin: 36px 0 0 0;
 }
 
 .auth-container.auth-ui .auth-footer a {
-    color: #7BAFEF;
+    color: var(--palette-accent, #7BAFEF);
     font-weight: 700;
     text-decoration: none;
 }
@@ -866,4 +866,34 @@ body:has(.auth-container.auth-ui) .nav-bar {
     color: #FF7070;
     font-size: 13px;
     margin: 6px 0 0 0;
+}
+
+/* Accent colors for the Settings palette presets. Blue uses the original colors. */
+:root[data-palette="purple"] {
+    --palette-accent: #b998ef;
+    --palette-highlight: #ddc8ff;
+}
+
+:root[data-palette="green"] {
+    --palette-accent: #80c9a0;
+    --palette-highlight: #b8f0cc;
+}
+
+:root[data-palette="orange"] {
+    --palette-accent: #eeaa6f;
+    --palette-highlight: #ffd2aa;
+}
+
+:root[data-palette="pink"] {
+    --palette-accent: #f5a3d7;
+    --palette-highlight: #ffd2ee;
+}
+
+/* Match the palette selector to the dark Settings layout. */
+.settings-palette-select {
+    padding: 8px;
+    border: 1px solid #535669;
+    border-radius: 8px;
+    background: #101218;
+    color: #f4f6fa;
 }

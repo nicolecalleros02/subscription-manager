@@ -1,15 +1,18 @@
-from flask import Blueprint, render_template, session, redirect, url_for
+from datetime import date, datetime, timedelta
+
+from flask import Blueprint, redirect, render_template, session, url_for
+
 from app.models.subscription import get_subscriptions_by_user_id
-from datetime import datetime
+from app.models.user import get_user_by_id
 
 
 # Initialize blueprint for the dashboard route
-bp = Blueprint('dashboard', __name__)
+bp = Blueprint("dashboard", __name__)
+
 
 # Display Dashboard Page
-@bp.route('/dashboard')
-def index():    # Check whether the user is logged in
-
+@bp.route("/dashboard")
+def index():
     # Get the logged-in user's ID from the session
     user_id = session.get("user_id")
 
@@ -18,14 +21,13 @@ def index():    # Check whether the user is logged in
         return redirect(url_for("auth.login"))
 
     # Get subscriptions belonging to the logged-in user
-    # Check whether the user is logged in
-    user_id = session.get("user_id")
-
-    if user_id is None:
-        return redirect(url_for("auth.login"))
-
-    # Get list of subscriptions from db
     subscriptions = get_subscriptions_by_user_id(user_id)
+
+    # Check the account-wide preference before looking for upcoming renewals
+    user = get_user_by_id(user_id)
+    upcoming_renewals = []
+    if user and user["notifications_enabled"]:
+        upcoming_renewals = _get_upcoming_renewals(subscriptions)
 
     # Calculate total monthly due
     total_due = _calculate_monthly_due(subscriptions)
@@ -33,16 +35,18 @@ def index():    # Check whether the user is logged in
     # Get total count of active subscriptions
     subscription_count = len(subscriptions)
 
-    # Pass data to template
+    # Pass subscription totals and upcoming reminders to the template
     return render_template(
-        'dashboard.html',
+        "dashboard.html",
         subscriptions=subscriptions,
         total_due=total_due,
-        subscription_count=subscription_count
+        subscription_count=subscription_count,
+        upcoming_renewals=upcoming_renewals,
     )
 
+
 # Helper function to calculate total monthly due from subscriptions
-def _calculate_monthly_due(subscriptions, reference_date=None): 
+def _calculate_monthly_due(subscriptions, reference_date=None):
     now = reference_date or datetime.now()
     current_year = now.year
     current_month = now.month
@@ -76,3 +80,33 @@ def _calculate_monthly_due(subscriptions, reference_date=None):
             monthly_total += price
 
     return round(monthly_total, 2)
+
+
+# Find subscriptions with reminders enabled that renew today through seven days from today
+def _get_upcoming_renewals(subscriptions, today=None):
+    today = today or date.today()
+    cutoff = today + timedelta(days=7)
+    reminders = []
+
+    for subscription in subscriptions:
+        # Respect the reminder preference for this individual subscription
+        if not subscription.get("remind_renewal"):
+            continue
+
+        # Read the date portion and skip missing or invalid billing dates
+        billing_date = (subscription.get("next_billing_date") or "").strip()
+        try:
+            renewal_date = date.fromisoformat(billing_date[:10])
+        except ValueError:
+            continue
+
+        # Include both endpoints so renewals due today also appear
+        if today <= renewal_date <= cutoff:
+            reminders.append({
+                "name": subscription["name"],
+                "date": renewal_date,
+                "days_until": (renewal_date - today).days,
+            })
+
+    # Show the soonest renewals first
+    return sorted(reminders, key=lambda reminder: reminder["date"])

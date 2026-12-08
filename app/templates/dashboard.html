@@ -13,6 +13,33 @@
             <p class="active-count">{{ subscription_count }} Active Subscriptions</p>
         </div>
 
+    <!-- Upcoming Renewal Reminders -->
+    {% if upcoming_renewals %}
+    <section aria-labelledby="upcoming-renewals-heading"
+             style="margin: 0 0 16px; padding: 16px; border: 1px solid var(--palette-accent, #7eb0e8);
+                    border-radius: 14px; background: #181923; color: #f4f6fa;">
+        <h2 id="upcoming-renewals-heading"
+            style="margin: 0 0 8px; font-size: 16px; color: var(--palette-accent, #86baf4);">
+            Upcoming Renewals
+        </h2>
+
+        <ul style="margin: 0; padding-left: 20px;">
+            {% for reminder in upcoming_renewals %}
+                <li>
+                    <strong>{{ reminder.name }}</strong>
+                    {% if reminder.days_until == 0 %}
+                        renews today
+                    {% elif reminder.days_until == 1 %}
+                        renews tomorrow
+                    {% else %}
+                        renews {{ reminder.date.isoformat() | fmt_date }}
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
     <!-- Search, Filter & Sort -->
     <div class="dash-filter-bar" id="dash-filter-bar">
         <div class="dash-search-wrap">
@@ -68,7 +95,7 @@
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px;">
             <div>
                 <h2 id="detail-name" style="margin:0; font-size:20px; color:#FFFFFF;">Subscription Name</h2>
-                <span id="detail-category" style="display:inline-block; margin-top:6px; padding:3px 10px; border-radius:999px; background:#78AFEF; color:#0A0A0F; font-size:12px; font-weight:700;">Category</span>
+                <span id="detail-category" style="display:inline-block; margin-top:6px; padding:3px 10px; border-radius:999px; background:var(--palette-accent, #78AFEF); color:#0A0A0F; font-size:12px; font-weight:700;">Category</span>
             </div>
             <button type="button" id="close-detail-modal" style="background:transparent; color:#FFFFFF; border:1px solid #3A3A4E; border-radius:8px; padding:6px 10px; cursor:pointer;">Close</button>
         </div>
@@ -99,8 +126,8 @@
 
         <!--Subscription Action Buttons-->
         <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
-            <a id="detail-cancel-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none; text-decoration:none; background:#252534; color:#78AFEF; border:1px solid #78AFEF; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:600;">Cancellation Page</a>
-            <a id="detail-edit-btn" href="/updateSubscription" style="text-decoration:none; background:#78AFEF; color:#0A0A0F; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:700;">Update</a>
+            <a id="detail-cancel-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none; text-decoration:none; background:#252534; color:var(--palette-accent, #78AFEF); border:1px solid var(--palette-accent, #78AFEF); border-radius:8px; padding:9px 14px; font-size:13px; font-weight:600;">Cancellation Page</a>
+            <a id="detail-edit-btn" href="/updateSubscription" style="text-decoration:none; background:var(--palette-accent, #78AFEF); color:#0A0A0F; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:700;">Update</a>
             <a id="detail-delete-btn" href="/deleteSubscription" style="text-decoration:none; background:#A80000; color:#FFFFFF; border:1px solid #FF7070; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:700;">Delete Subscription</a>
         </div>
     </div>
@@ -213,7 +240,7 @@
 }
 
 .dashboard .summary-card {
-    background-color: #78AFEF;
+    background-color: var(--palette-accent, #78AFEF);
     color: #0A0A0F;
     border-radius: 14px;
     padding: 20px;
@@ -259,7 +286,7 @@
 
 .dashboard .subscription-card:hover,
 .dashboard .subscription-card:focus-visible {
-    border-color: #78AFEF;
+    border-color: var(--palette-accent, #78AFEF);
     background-color: #21212E;
     transform: translateY(-1px);
     outline: none;
@@ -275,7 +302,7 @@
     margin: 0 0 4px 0;
     font-size: 16px;
     font-weight: 700;
-    color: #78AFEF;
+    color: var(--palette-accent, #78AFEF);
 }
 
 .dashboard .subscription-date {
@@ -332,7 +359,7 @@ header nav a,
 /* Blue summary card matching 4_2.PNG */
 .dashboard .summary-card {
     position: relative !important;
-    background-color: #78AFEF !important;
+    background-color: var(--palette-accent, #78AFEF) !important;
     color: #0A0A0F !important;
     border-radius: 18px !important;
     padding: 20px 22px !important;
@@ -382,7 +409,7 @@ header nav a,
     margin: 0 0 12px 2px !important;
     font-size: 17px !important;
     font-weight: 700 !important;
-    color: #78AFEF !important;
+    color: var(--palette-accent, #78AFEF) !important;
 }
 
 /* "Add Subscription" action card */
@@ -410,7 +437,7 @@ header nav a,
     width: 40px !important;
     height: 40px !important;
     border-radius: 10px !important;
-    background-color: #78AFEF !important;
+    background-color: var(--palette-accent, #78AFEF) !important;
     color: #0A0A0F !important;
     font-size: 22px !important;
     font-weight: 700 !important;
@@ -436,7 +463,7 @@ header nav a,
 
 .dash-add-sub-btn {
     text-decoration: none !important;
-    background-color: #78AFEF !important;
+    background-color: var(--palette-accent, #78AFEF) !important;
     color: #0A0A0F !important;
     font-size: 13px !important;
     font-weight: 700 !important;
@@ -481,7 +508,7 @@ header nav a,
     width: 42px !important;
     height: 42px !important;
     border-radius: 10px !important;
-    background-color: #78AFEF !important;
+    background-color: var(--palette-accent, #78AFEF) !important;
     color: transparent !important;
     font-size: 0 !important;
     flex-shrink: 0 !important;
@@ -691,7 +718,7 @@ header nav a,
     left: 0 !important;
     background: transparent !important;
     border: none !important;
-    color: #78AFEF !important;
+    color: var(--palette-accent, #78AFEF) !important;
     font-size: 16px !important;
     font-weight: 500 !important;
     cursor: pointer !important;
@@ -700,7 +727,7 @@ header nav a,
 
 .sub-detail-20-heading {
     margin: 0 !important;
-    color: #78AFEF !important;
+    color: var(--palette-accent, #78AFEF) !important;
     font-size: 18px !important;
     font-weight: 700 !important;
     text-align: center !important;
@@ -724,7 +751,7 @@ header nav a,
     width: 54px !important;
     height: 54px !important;
     border-radius: 12px !important;
-    background: #78AFEF !important;
+    background: var(--palette-accent, #78AFEF) !important;
     flex-shrink: 0 !important;
 }
 
@@ -738,7 +765,7 @@ header nav a,
 
 .sub-detail-20-cat-pill {
     display: inline-block !important;
-    background: #78AFEF !important;
+    background: var(--palette-accent, #78AFEF) !important;
     color: #0A0A0F !important;
     font-size: 12px !important;
     font-weight: 700 !important;
@@ -798,7 +825,7 @@ header nav a,
 }
 
 .sub-detail-20-annual-card {
-    background: #78AFEF !important;
+    background: var(--palette-accent, #78AFEF) !important;
     color: #0A0A0F !important;
     border-radius: 16px !important;
     padding: 18px 20px !important;
@@ -850,7 +877,7 @@ header nav a,
 }
 
 .sub-detail-20-edit {
-    color: #78AFEF !important;
+    color: var(--palette-accent, #78AFEF) !important;
     font-size: 15px !important;
     font-weight: 600 !important;
     text-decoration: underline !important;
@@ -877,7 +904,7 @@ header nav a,
 }
 
 .sub-detail-20-cancel-page {
-    color: #78AFEF !important;
+    color: var(--palette-accent, #78AFEF) !important;
     font-size: 13px !important;
     font-weight: 600 !important;
     text-decoration: underline !important;
@@ -1070,10 +1097,10 @@ header nav a,
 }
 .dash-filter-input::placeholder { color: #A6B3C4; }
 .dash-filter-input:focus,
-.dash-filter-select:focus { outline: none; border-color: #78AFEF; box-shadow: 0 0 0 1px #78AFEF; }
+.dash-filter-select:focus { outline: none; border-color: var(--palette-accent, #78AFEF); box-shadow: 0 0 0 1px var(--palette-accent, #78AFEF); }
 .dash-reset-btn {
     background-color: #252534;
-    color: #78AFEF;
+    color: var(--palette-accent, #78AFEF);
     border: 1px solid #3A3A4E;
     border-radius: 10px;
     padding: 8px 12px;
@@ -1097,7 +1124,7 @@ header nav a,
 .dash-sort-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
 .dash-sort-row .dash-filter-select { flex: 1; }
 .dash-sort-dir-btn {
-    background-color: #78AFEF;
+    background-color: var(--palette-accent, #78AFEF);
     color: #0A0A0F;
     border: none;
     border-radius: 10px;

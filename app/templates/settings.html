@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .settings-page {
+        width: calc(100% - 32px);
+        max-width: 444px;
+        margin: 40px auto;
+        color: #f4f6fa;
+    }
+
+    .settings-page h1 {
+        margin: 0 0 24px;
+    }
+
+    .settings-group {
+        margin-bottom: 24px;
+    }
+
+    /* Use the selected palette, with the original blues as fallbacks. */
+    .settings-group > h2 {
+        margin: 0 0 10px;
+        color: var(--palette-accent, #86baf4);
+        font-size: 13px;
+        text-transform: uppercase;
+    }
+
+    .settings-panel {
+        padding: 14px;
+        border-radius: 16px;
+        background: var(--palette-accent, #7eb0e8);
+        color: #101218;
+    }
+
+    .settings-group:not(.settings-danger) .settings-panel {
+        border: 2px solid var(--palette-highlight, #a9d0ff);
+    }
+
+    .settings-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+    }
+
+    .settings-copy {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .settings-copy strong,
+    .settings-copy small {
+        display: block;
+    }
+
+    .settings-copy small {
+        margin-top: 3px;
+        font-size: 13px;
+    }
+
+    .settings-icon {
+        display: grid;
+        flex: 0 0 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 8px;
+        background: #101218;
+        color: var(--palette-highlight, #a9d0ff);
+        font-weight: 700;
+    }
+
+    .settings-icon svg {
+        display: block;
+        color: var(--palette-accent, #86baf4);
+    }
+
+    .settings-avatar {
+        flex-basis: 44px;
+        height: 44px;
+        border-radius: 50%;
+    }
+
+    .settings-page summary {
+        list-style: none;
+    }
+
+    .settings-page summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .settings-button {
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 8px;
+        background: #101218;
+        color: #f4f6fa;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .settings-form label {
+        display: block;
+        margin-top: 14px;
+    }
+
+    .settings-form input:not([type="hidden"]):not([type="checkbox"]) {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        margin-top: 6px;
+        padding: 10px;
+        border: 1px solid #535669;
+        border-radius: 8px;
+        background: #101218;
+        color: #f4f6fa;
+    }
+
+    .settings-form .settings-button,
+    .settings-panel noscript .settings-button {
+        margin-top: 16px;
+    }
+
+    .settings-switch {
+        appearance: none;
+        position: relative;
+        box-sizing: border-box;
+        flex: 0 0 42px;
+        width: 42px;
+        height: 24px;
+        margin: 0;
+        border: 2px solid #101218;
+        border-radius: 999px;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .settings-switch::before {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #101218;
+    }
+
+    .settings-switch:checked {
+        background: #101218;
+    }
+
+    .settings-switch:checked::before {
+        transform: translateX(18px);
+        background: var(--palette-highlight, #a9d0ff);
+    }
+
+    .settings-switch:focus-visible {
+        outline: 2px solid #101218;
+        outline-offset: 3px;
+    }
+
+    .settings-danger > h2 {
+        color: #ff7074;
+    }
+
+    .settings-danger .settings-panel {
+        background: #ff7074;
+    }
+
+    .settings-danger h3 {
+        margin: 0 0 12px;
+        font-size: 16px;
+    }
+
+    .settings-danger p {
+        margin: 0 0 14px;
+        font-size: 14px;
+        line-height: 1.45;
+    }
+
+    .settings-danger summary {
+        padding: 9px 12px;
+        border: 1px solid currentColor;
+        border-radius: 9px;
+        text-align: center;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .settings-danger [role="alert"] {
+        margin-top: 14px;
+        font-weight: 600;
+    }
+</style>
+
+<main class="settings-page">
+    <h1>Settings</h1>
+
+    <section class="settings-group">
+        <h2>Account</h2>
+
+        {% set name_parts = user.full_name.split() %}
+        {% set account_messages = get_flashed_messages(category_filter=["account"]) %}
+
+        <details class="settings-panel" {% if account_messages %}open{% endif %}>
+            <summary class="settings-row">
+                <span class="settings-icon settings-avatar" aria-hidden="true">
+                    {%- for part in name_parts[:2] -%}
+                        {{ part[0] | upper }}
+                    {%- endfor -%}
+                </span>
+
+                <span class="settings-copy">
+                    <strong>{{ user.full_name }}</strong>
+                    <small>{{ user.email }}</small>
+                </span>
+
+                <span class="settings-button">Edit</span>
+            </summary>
+
+            {% for message in account_messages %}
+                <p role="status">{{ message }}</p>
+            {% endfor %}
+
+            <form class="settings-form" method="post"
+                  action="{{ url_for('settings.edit_account') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <label>
+                    Full name
+                    <input type="text" name="full_name" value="{{ user.full_name }}"
+                           autocomplete="name" required>
+                </label>
+
+                <label>
+                    Email
+                    <input type="email" name="email" value="{{ user.email }}"
+                           autocomplete="email" required>
+                </label>
+
+                <label>
+                    Current password
+                    <input type="password" name="current_password"
+                           autocomplete="current-password" required>
+                </label>
+
+                <button class="settings-button" type="submit">Save account</button>
+            </form>
+        </details>
+    </section>
+
+    <section class="settings-group">
+        <h2>Notification Preferences</h2>
+
+        <form class="settings-panel" method="post"
+              action="{{ url_for('settings.settings_page') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <label class="settings-row">
+                <span class="settings-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                        <path d="M10 21a2 2 0 0 0 4 0"/>
+                    </svg>
+                </span>
+                <span class="settings-copy">
+                    <strong>Renewal Reminders</strong>
+                    <small>Set your account-wide reminder preference.</small>
+                </span>
+                <input class="settings-switch" type="checkbox" role="switch"
+                       name="notifications_enabled" value="1"
+                       aria-label="Renewal reminders"
+                       {% if notifications_enabled %}checked{% endif %}
+                       onchange="this.form.requestSubmit()">
+            </label>
+
+            <noscript>
+                <button class="settings-button" type="submit">Save preferences</button>
+            </noscript>
+        </form>
+    </section>
+
+    <!-- Color Palette Preferences -->
+    <section class="settings-group">
+        <h2>Appearance</h2>
+
+        <div class="settings-panel settings-row">
+            <label class="settings-copy" for="settings-palette">
+                <strong>Color Palette</strong>
+            </label>
+            <select id="settings-palette" class="settings-palette-select">
+                <option value="blue">Blue (Default)</option>
+                <option value="purple">Purple</option>
+                <option value="green">Green</option>
+                <option value="orange">Orange</option>
+                <option value="pink">Pink</option>
+            </select>
+        </div>
+    </section>
+
+    <section class="settings-group settings-danger">
+        <h2>Danger Zone</h2>
+
+        <div class="settings-panel">
+            <h3><span aria-hidden="true">⚠</span> Delete Account</h3>
+            <p>Permanently delete your account and all subscription data. This action cannot be undone.</p>
+
+            {% set deletion_errors = get_flashed_messages(category_filter=["delete_account"]) %}
+            <details {% if deletion_errors %}open{% endif %}>
+                <summary>Delete Account</summary>
+
+                {% for message in deletion_errors %}
+                    <p role="alert">{{ message }}</p>
+                {% endfor %}
+
+                <form class="settings-form" method="post"
+                      action="{{ url_for('settings.delete_account') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                    <label>
+                        Current password
+                        <input type="password" name="current_password"
+                               autocomplete="current-password" required>
+                    </label>
+
+                    <label>
+                        <input type="checkbox" name="confirm_delete" value="1" required>
+                        I understand this cannot be undone.
+                    </label>
+
+                    <button class="settings-button" type="submit">
+                        Permanently delete account
+                    </button>
+                </form>
+            </details>
+        </div>
+    </section>
+</main>
+
+<script>
+    const paletteSelect = document.getElementById("settings-palette");
+
+    // Show the palette restored by base.html.
+    paletteSelect.value = document.documentElement.dataset.palette || "blue";
+
+    // Apply the new palette and save it in this browser.
+    paletteSelect.addEventListener("change", () => {
+        document.documentElement.dataset.palette = paletteSelect.value;
+
+        try {
+            localStorage.setItem("subscription-manager-palette", paletteSelect.value);
+        } catch {
+            // The selected palette still applies to this page.
+        }
+    });
+</script>
+{% endblock %}
