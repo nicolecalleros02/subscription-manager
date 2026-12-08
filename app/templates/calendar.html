@@ -52,6 +52,9 @@
                 {% for day in week %}
                     <div class="calendar-day {% if day.month != month %}other-month{% endif %}">
                         <span class="day-number">{{ day.day }}</span>
+                        <span class="subscription-item">{% if day in subscription_events %} {% for sub in subscription_events[day] %}</span>
+                        <span class="subscription-item">{{ sub.name }} (${{ sub.price }})</span>
+                        <span class="subscription-item">{% endfor %} {% endif %}</span>
                     </div>
                 {% endfor %}
             </div>
@@ -60,4 +63,303 @@
     </div>
 
 </div>
+
+</div>
+
+<!-- ===== Subscription details popup (matches the dashboard) ===== -->
+<div id="cal-detail-modal" class="cal-detail-backdrop" hidden aria-hidden="true">
+    <div class="cal-detail-shell" role="dialog" aria-modal="true" aria-labelledby="cal-detail-heading">
+        <div class="cal-detail-topbar">
+            <button type="button" id="cal-detail-back" class="cal-detail-back">Back</button>
+            <h2 id="cal-detail-heading" class="cal-detail-heading">Subscription Details</h2>
+        </div>
+
+        <div class="cal-detail-card">
+            <div class="cal-detail-header">
+                <div class="cal-detail-icon"></div>
+                <div>
+                    <h3 id="cal-detail-name" class="cal-detail-title">Name</h3>
+                    <span id="cal-detail-category" class="cal-detail-pill">Category</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="cal-detail-card">
+            <div class="cal-detail-row"><span class="cal-detail-label">Price</span><strong id="cal-detail-price" class="cal-detail-val">$0.00</strong></div>
+            <div class="cal-detail-row"><span class="cal-detail-label">Billing Cycle</span><strong id="cal-detail-cycle" class="cal-detail-val">Monthly</strong></div>
+            <div class="cal-detail-row"><span class="cal-detail-label">Next Payment</span><strong id="cal-detail-date" class="cal-detail-val">--</strong></div>
+            <div class="cal-detail-row"><span class="cal-detail-label">Reminders</span><strong id="cal-detail-remind" class="cal-detail-remind is-off">Off</strong></div>
+        </div>
+
+        <div class="cal-detail-annual">
+            <p class="cal-detail-annual-label">ESTIMATED ANNUAL COST</p>
+            <div class="cal-detail-annual-main">
+                <span id="cal-detail-annual" class="cal-detail-annual-amount">$0.00</span>
+                <span class="cal-detail-annual-unit">/ year</span>
+            </div>
+            <p id="cal-detail-note" class="cal-detail-annual-note"></p>
+        </div>
+
+        <div class="cal-detail-actions">
+            <a id="cal-detail-edit" href="/updateSubscription" class="cal-detail-edit">Edit</a>
+            <span class="cal-detail-sep">|</span>
+            <a id="cal-detail-delete" href="/deleteSubscription" class="cal-detail-delete">Delete</a>
+        </div>
+        <div class="cal-detail-actions">
+            <a id="cal-detail-cancel" href="#" target="_blank" rel="noopener noreferrer" class="cal-detail-cancel" hidden>Cancellation Page</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.subscription-item[data-clickable="true"] { cursor: pointer; }
+.subscription-item[data-clickable="true"]:hover,
+.subscription-item[data-clickable="true"]:focus-visible { text-decoration: underline; outline: none; }
+
+.cal-detail-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow-y: auto;
+    padding: 18px 16px 36px 16px;
+    box-sizing: border-box;
+    background: #0A0A0F;
+}
+.cal-detail-backdrop[hidden] { display: none; }
+
+.cal-detail-shell {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.cal-detail-topbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+}
+.cal-detail-back {
+    position: absolute;
+    left: 0;
+    background: transparent;
+    border: none;
+    color: var(--palette-accent, #78AFEF);
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 6px 8px;
+}
+.cal-detail-heading {
+    margin: 0;
+    color: var(--palette-accent, #78AFEF);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.cal-detail-card {
+    background: #FFFFFF;
+    color: #0A0A0F;
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-sizing: border-box;
+}
+.cal-detail-header { display: flex; align-items: center; gap: 14px; }
+.cal-detail-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: var(--palette-accent, #78AFEF);
+    flex-shrink: 0;
+}
+.cal-detail-title { margin: 0 0 6px 0; font-size: 18px; font-weight: 800; line-height: 1.2; color: #0A0A0F; }
+.cal-detail-pill {
+    display: inline-block;
+    background: var(--palette-accent, #78AFEF);
+    color: #0A0A0F;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.cal-detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 0;
+    border-bottom: 1px solid #ECEEF2;
+    font-size: 14px;
+}
+.cal-detail-row:first-child { padding-top: 2px; }
+.cal-detail-row:last-child { border-bottom: none; padding-bottom: 2px; }
+.cal-detail-label { color: #374151; font-weight: 500; }
+.cal-detail-val { color: #0A0A0F; font-weight: 700; }
+.cal-detail-remind { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.cal-detail-remind.is-on { background: #146C2E; color: #FFFFFF; }
+.cal-detail-remind.is-off { background: #E5E7EB; color: #374151; }
+
+.cal-detail-annual {
+    background: var(--palette-accent, #78AFEF);
+    color: #0A0A0F;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-sizing: border-box;
+}
+.cal-detail-annual-label { margin: 0 0 6px 0; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; }
+.cal-detail-annual-main { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.cal-detail-annual-amount { font-size: 32px; font-weight: 800; line-height: 1.1; }
+.cal-detail-annual-unit { font-size: 14px; font-weight: 500; }
+.cal-detail-annual-note { margin: 0; font-size: 11.5px; line-height: 1.4; }
+
+.cal-detail-actions { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.cal-detail-actions [hidden] { display: none; }
+.cal-detail-edit,
+.cal-detail-delete,
+.cal-detail-cancel { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.cal-detail-edit { color: var(--palette-accent, #78AFEF); font-size: 15px; }
+.cal-detail-delete { color: #FF7070; font-size: 15px; }
+.cal-detail-cancel { color: var(--palette-accent, #78AFEF); font-size: 13px; }
+.cal-detail-sep { color: #6B7280; font-size: 15px; }
+</style>
+
+<script>
+(function calendarSubscriptionDetails() {
+    const grid = document.querySelector(".calendar-grid");
+    const modal = document.getElementById("cal-detail-modal");
+    if (!grid || !modal) return;
+
+    const $ = (id) => document.getElementById(id);
+    const EVENT_RE = /^(.*?)\s*\(\$\s*([\d.,]+)\)\s*$/;
+    let subs = [];
+    let lastFocus = null;
+
+    // Read "Name ($9.99)" from a calendar entry
+    function parseEvent(el) {
+        const m = EVENT_RE.exec(el.textContent.trim());
+        return m ? { name: m[1].trim(), price: parseFloat(m[2].replace(/,/g, "")) } : null;
+    }
+
+    // Match the entry to a saved subscription by name, then by price
+    function findSub(ev) {
+        const sameName = subs.filter(
+            (s) => String(s.name || "").trim().toLowerCase() === ev.name.toLowerCase()
+        );
+        return sameName.find((s) => Math.abs(parseFloat(s.price) - ev.price) < 0.005) || sameName[0] || null;
+    }
+
+    function annualCost(price, cycle) {
+        const c = String(cycle || "Monthly").toLowerCase();
+        if (c.includes("biweek") || c.includes("bi-week")) return price * 26;
+        if (c.includes("week")) return price * 52;
+        if (c.includes("quarter")) return price * 4;
+        if (c.includes("year") || c.includes("annual")) return price;
+        return price * 12;
+    }
+
+    function formatDate(str) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str || "");
+        if (!m) return "--";
+        return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-US", {
+            month: "short", day: "2-digit", year: "numeric"
+        });
+    }
+
+    function openModal(ev, sub) {
+        const s = sub || {};
+        const price = parseFloat(s.price != null ? s.price : ev.price) || 0;
+        const cycle = s.billing_cycle || "Monthly";
+
+        $("cal-detail-name").textContent = s.name || ev.name;
+        $("cal-detail-category").textContent = s.category || "Other";
+        $("cal-detail-price").textContent = "$" + price.toFixed(2);
+        $("cal-detail-cycle").textContent = cycle;
+        $("cal-detail-date").textContent = formatDate(s.next_billing_date);
+
+        const on = !!s.remind_renewal;
+        const pill = $("cal-detail-remind");
+        pill.textContent = on ? "Active (On)" : "Off";
+        pill.className = "cal-detail-remind " + (on ? "is-on" : "is-off");
+
+        $("cal-detail-annual").textContent = "$" + annualCost(price, cycle).toFixed(2);
+        $("cal-detail-note").textContent =
+            "Based on current " + cycle + " rate of $" + price.toFixed(2) + ", excluding tax.";
+
+        const id = s.id != null ? encodeURIComponent(s.id) : "";
+        $("cal-detail-edit").href = id ? "/updateSubscription?id=" + id : "/updateSubscription";
+        $("cal-detail-delete").href = id ? "/deleteSubscription?id=" + id : "/deleteSubscription";
+
+        // Only allow http(s) links for the cancellation page
+        const url = String(s.cancellation_url || "").trim();
+        const cancel = $("cal-detail-cancel");
+        if (/^https?:\/\//i.test(url)) {
+            cancel.href = url;
+            cancel.hidden = false;
+        } else {
+            cancel.hidden = true;
+        }
+
+        lastFocus = document.activeElement;
+        modal.hidden = false;
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        $("cal-detail-back").focus();
+    }
+
+    function closeModal() {
+        modal.hidden = true;
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    function handleActivate(el) {
+        if (!el) return;
+        const ev = parseEvent(el);
+        if (!ev) return;
+        openModal(ev, findSub(ev));
+    }
+
+    // Make each subscription entry clickable and keyboard-friendly
+    grid.querySelectorAll(".subscription-item").forEach((el) => {
+        if (!parseEvent(el)) return;
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("role", "button");
+        el.dataset.clickable = "true";
+    });
+
+    grid.addEventListener("click", (e) => handleActivate(e.target.closest(".subscription-item")));
+    grid.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+            const el = e.target.closest(".subscription-item");
+            if (el && el.dataset.clickable) {
+                e.preventDefault();
+                handleActivate(el);
+            }
+        }
+    });
+
+    $("cal-detail-back").addEventListener("click", closeModal);
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !modal.hidden) closeModal();
+    });
+
+    // Load full subscription details (same endpoint the dashboard uses)
+    (async function loadSubs() {
+        try {
+            const res = await fetch("/updateSubscription/items", { credentials: "same-origin" });
+            if (res.ok) {
+                const data = await res.json();
+                subs = Array.isArray(data.subscriptions) ? data.subscriptions : [];
+            }
+        } catch (_) {}
+    })();
+})();
+</script>
 {% endblock %}
