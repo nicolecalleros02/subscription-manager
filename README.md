@@ -9,9 +9,11 @@ Subscription Manager is a web application for organizing subscriptions, tracking
 - Add, edit, and delete subscriptions
 - Record a subscription's price, billing cycle, category, next billing date, and cancellation URL
 - Enable or disable renewal reminders per subscription
+- See dashboard reminders for renewals due today through seven days from today when both account-wide and subscription reminders are enabled
 - View renewals in a monthly calendar
 - Update account details and account-wide notification settings
 - Permanently delete an account
+- Choose from five color palettes in Settings.
 
 ## Technology
 
@@ -28,9 +30,20 @@ Subscription Manager is a web application for organizing subscriptions, tracking
 
 ### Installation
 
+**Windows (PowerShell)**
+
 ```
 py -m venv .venv
 .venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+**macOS and Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
@@ -51,6 +64,14 @@ Open `http://127.0.0.1:5000/dashboard` in a browser.
 4. Use the subscription pages to edit or remove subscriptions.
 5. Open the calendar to browse renewal dates by month.
 6. Open **Settings** to manage notifications and account information.
+
+## Testing
+
+From the project root, activate the virtual environment and run:
+
+```bash
+python -m unittest discover -v
+```
 
 ## Project Structure
 
