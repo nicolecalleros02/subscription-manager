@@ -80,7 +80,7 @@ header nav a,
 
 /* Delete Subscription Form Styles */
 .deleteSubscription > h2 {
-    color: #78AFEF !important;
+    color: var(--palette-accent, #78AFEF) !important;
     margin: 8px 0 22px 0;
     text-align: center;
     font-size: 28px;
@@ -104,7 +104,7 @@ header nav a,
 
 /* Delete Subscription Form Elements */
 .deleteSubscription label {
-    color: #78AFEF !important;
+    color: var(--palette-accent, #78AFEF) !important;
     font-weight: 600;
     margin-bottom: 2px;
 }
@@ -164,7 +164,7 @@ header nav a,
 
 .delete-confirm-heading {
     margin: 0 !important;
-    color: #78AFEF !important;
+    color: var(--palette-accent, #78AFEF) !important;
     font-size: 24px !important;
     font-weight: 700 !important;
     text-align: center !important;
@@ -172,7 +172,7 @@ header nav a,
 
 .delete-confirm-subtext {
     margin: 0 !important;
-    color: #6B9FE8 !important;
+    color: var(--palette-accent, #6B9FE8) !important;
     font-size: 13.5px !important;
     text-align: center !important;
     line-height: 1.45 !important;
@@ -199,7 +199,7 @@ header nav a,
 
 .delete-confirm-pw-label {
     display: block !important;
-    color: #78AFEF !important;
+    color: var(--palette-accent, #78AFEF) !important;
     font-size: 13px !important;
     font-weight: 600 !important;
     text-align: left !important;
@@ -265,7 +265,7 @@ header nav a,
 .delete-confirm-back-btn {
     background: transparent !important;
     border: none !important;
-    color: #78AFEF !important;
+    color: var(--palette-accent, #78AFEF) !important;
     font-size: 14px !important;
     font-weight: 600 !important;
     cursor: pointer;
@@ -369,7 +369,7 @@ header nav a,
 }
 </style>
 
-/* Delete Subscription Page Styles */
+<!-- Delete Subscription Page Styles -->
 <script>
 (function initDeleteSubscriptionUI() {
     async function setupDeleteView() {
@@ -407,7 +407,7 @@ header nav a,
         confirmCard.style.display = "none";
         confirmCard.innerHTML = `
             <h3 class="delete-confirm-heading">Confirm Deletion</h3>
-            <p id="confirm-delete-text" class="delete-confirm-subtext">Enter your password to confirm account deletion</p>
+            <p id="confirm-delete-text" class="delete-confirm-subtext">Enter your current password to confirm subscription deletion</p>
             <div class="delete-confirm-warning">
                 <span>&#9888;</span>
                 <span>This action is permanent and cannot be reversed</span>

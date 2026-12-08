@@ -8,11 +8,15 @@ from flask import (
     session
 )
 
+from werkzeug.security import check_password_hash
+
 from app.models.subscription import (
     delete_subscription,
     get_subscription_by_id,
     get_subscriptions_by_user_id
 )
+
+from app.models.user import get_user_by_id
 
 bp = Blueprint('deleteSubscription', __name__)
 
@@ -64,6 +68,12 @@ def submitDeleteSubscription():
 
     if target_sub is None:
         return {"error": "Please select an existing subscription to delete."}, 404
+
+    # Verify the current password on the server before removing the subscription.
+    user = get_user_by_id(user_id)
+    password = request.form.get("password", "")
+    if not user or not password or not check_password_hash(user["password_hash"], password):
+        return {"error": "Incorrect password. Please try again."}, 403
 
     deleted = delete_subscription(user_id, target_sub["id"])
     if not deleted:
