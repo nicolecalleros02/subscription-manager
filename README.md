@@ -54,6 +54,7 @@ Open `http://127.0.0.1:5000/dashboard` in a browser.
 
 ## Project Structure
 
+```
 app/
   models/       Subscription and user database operations
   routes/       Flask blueprints and application routes
