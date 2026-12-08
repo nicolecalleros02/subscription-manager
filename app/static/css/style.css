@@ -349,6 +349,13 @@ body {
         padding: 15px;
     }
 
+    /* Stack the month controls below the title on narrow screens. */
+    .calendar-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
     .calendar-day {
         min-height: 75px;
         padding: 5px;
