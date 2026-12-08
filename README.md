@@ -1,15 +1,75 @@
 # Subscription Manager
 
-A subscription management application that tracks expenses, monitors billing cycles, and provides renewal reminders.
+Subscription Manager is a web application for organizing subscriptions, tracking expenses, and viewing upcoming renewal dates.
 
 ## Features
-* User authentication (Sign Up/Log in)
-* Dashboard with total monthly expenses and list of subscriptions
-* Add, delete, and edit subscriptions
-* Calendar view with a view of upcoming renewals
+
+- Create an account and log in securely with hashed passwords
+- View a dashboard with monthly due totals and active subscription counts
+- Add, edit, and delete subscriptions
+- Record a subscription's price, billing cycle, category, next billing date, and cancellation URL
+- Enable or disable renewal reminders per subscription
+- View renewals in a monthly calendar
+- Update account details and account-wide notification settings
+- Permanently delete an account
+
+## Technology
+
+- Python and Flask
+- SQLite
+- HTML, CSS, and JavaScript
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3
+- `pip`
+
+### Installation
+
+```
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### Run the Application
+
+```
+python main.py
+```
+
+Open `http://127.0.0.1:5000/dashboard` in a browser.
+
+## How to Use
+
+1. Register or log in.
+2. Use **Add Subscription** to create a subscription.
+3. Review totals and renewal reminders on the dashboard.
+4. Use the subscription pages to edit or remove subscriptions.
+5. Open the calendar to browse renewal dates by month.
+6. Open **Settings** to manage notifications and account information.
+
+## Project Structure
+
+app/
+  models/       Subscription and user database operations
+  routes/       Flask blueprints and application routes
+  services/     Subscription service logic
+  static/       CSS and JavaScript
+  templates/    HTML
+  db.py         SQLite connection and schema initialization
+  schema.sql    Database schema
+tests/          Authentication, security, dashboard, and validation tests
+main.py         Application entry point
+config.py       Application configuration
+```
 
 ## Team
-* Nicole Calleros
-* I.K. (Ikenna) Chukwuma
-* Lattamore Buckner Jr
-* Vencel Cherian
+
+- Nicole Calleros
+- I.K. (Ikenna) Chukwuma
+- Lattamore Buckner Jr
+- Vencel Cherian
